@@ -73,7 +73,7 @@ type claimResult struct {
 	SignaturesVerified bool   `json:"signaturesVerified,omitempty"`
 }
 
-// The Ark input directly spends the checkpoint. State packets and the
+// The Arkade input directly spends the checkpoint. State packets and the
 // covenant's original script come from the VTXO that funded the checkpoint.
 type claimPrevouts struct {
 	prevouts
@@ -169,12 +169,12 @@ func evaluateClaim(r ledgerRequest, ledger bool) (claimResult, error) {
 	}
 	ark, err := claimSpend(r.ArkPSBT, cpTx, 0)
 	if err != nil {
-		return res, fmt.Errorf("ark transaction: %w", err)
+		return res, fmt.Errorf("arkade transaction: %w", err)
 	}
 	tx := ark.UnsignedTx
 	res.Txid = tx.TxID()
 	if !bytes.Equal(cp.Inputs[0].TaprootLeafScript[0].Script, ark.Inputs[0].TaprootLeafScript[0].Script) {
-		return res, fmt.Errorf("checkpoint and ark transaction use different closures")
+		return res, fmt.Errorf("checkpoint and arkade transaction use different closures")
 	}
 	packet, err := arkade.FindEmulatorPacket(tx)
 	if err != nil {
@@ -207,7 +207,7 @@ func evaluateClaim(r ledgerRequest, ledger bool) (claimResult, error) {
 			return res, fmt.Errorf("checkpoint signatures: %w", err)
 		}
 		if err := verifyClaimSignatures(ark); err != nil {
-			return res, fmt.Errorf("ark transaction signatures: %w", err)
+			return res, fmt.Errorf("arkade transaction signatures: %w", err)
 		}
 		res.SignaturesVerified = true
 	}

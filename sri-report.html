@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<title>Arkade Pool Lab</title>
+<title>StratArkade V2</title>
 <style>
 :root{
   --paper:#f8f7f2;--ink:#21241f;--sub:#5e635c;--rule:#d8d9cf;--green:#146047;
@@ -58,6 +58,14 @@ header{height:88px;gap:12px}
 .labels strong{color:#fffef9;font:500 17px/1.3 var(--mono);letter-spacing:-.035em}
 .labels div+div{border-left:1px solid #3b4740}
 .warning{margin:10px 0;font-size:14px;color:var(--red)}
+.recovery{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:26px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.recovery p{font-size:14px;color:var(--sub);margin-top:7px;line-height:1.55}
+.recovery dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.recovery dl div+div{border-left:1px solid var(--rule)}
+.recovery dt{color:var(--sub);font-size:13px}
+.recovery dd{font:600 21px/1.6 var(--mono)}
+.recovery #accountingCost{font-size:13px;text-align:center;color:var(--green)}
+.recovery #accountingCost.bad{color:var(--red)}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,30%);column-gap:clamp(28px,5vw,68px);row-gap:32px;margin:36px 0 0}
 section,aside{min-width:0}
 .section-title{gap:10px;margin-bottom:15px}
@@ -135,6 +143,7 @@ dialog h3{margin:18px 0 6px}
  .left{padding-top:4px}
 }
 @media(max-width:880px){
+ .recovery{grid-template-columns:1fr;gap:15px}
  .banner{padding:25px;grid-template-columns:43fr 57fr;gap:8px}
  .labels strong{font-size:15px}
  .labels small{font-size:12px}
@@ -173,6 +182,7 @@ dialog h3{margin:18px 0 6px}
  dialog{padding:20px}
 }
 @media(max-width:390px){
+ .recovery dt{font-size:12px}
  .wrap{padding-inline:13px}
  .brand{font-size:18px}
  .head-nav .link svg{display:none}
@@ -197,7 +207,7 @@ dialog h3{margin:18px 0 6px}
       <path d="M3 13 20 3 37 13 20 23Z" fill="#fa9840" stroke="#222b24" stroke-width="2.4" stroke-linejoin="round"/>
       <path d="m15 13 5-3 5 3-5 3Z" fill="#222b24"/>
     </svg>
-    Arkade Pool Lab
+    StratArkade V2
   </div>
   <div class="head-nav">
     <span class="state" id="source"></span>
@@ -212,7 +222,7 @@ dialog h3{margin:18px 0 6px}
     <div id="progress" class="progress" aria-hidden="true"></div>
     <div id="stage" class="status-label">Bitcoin regtest</div>
   </div>
-  <figure class="diagram" aria-label="Accepted shares determine a single Bitcoin coinbase payout, which funds individual Arkade claims.">
+  <figure class="diagram" aria-label="Credited shares determine a single Bitcoin coinbase payout, which funds individual Arkade claims.">
     <svg viewBox="0 0 570 159" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
       <defs>
         <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#405047"/></pattern>
@@ -247,12 +257,26 @@ dialog h3{margin:18px 0 6px}
       <use href="#claim" x="475" y="33"/><use href="#claim" x="475" y="76"/><use href="#claim" x="475" y="119"/>
     </svg>
     <figcaption class="labels">
-      <div><strong id="shares">—</strong><small>Pool shares</small></div>
+      <div><strong id="shares">—</strong><small id="shareLabel">Pool shares</small></div>
       <div><strong id="block">—</strong><small>Coinbase block</small></div>
       <div><strong id="claimed">—</strong><small>Miner claims</small></div>
     </figcaption>
   </figure>
 </div>
+<section class="recovery" id="recovery" aria-labelledby="outcome" hidden>
+  <div>
+    <h2 id="outcome"></h2>
+    <p id="recoveryStory"></p>
+  </div>
+  <div>
+    <dl>
+      <div><dt>Submitted</dt><dd id="submitted"></dd></div>
+      <div><dt>Pool accepted</dt><dd id="poolAccepted"></dd></div>
+      <div><dt>Arkade credited</dt><dd id="credited"></dd></div>
+    </dl>
+    <p id="accountingCost"></p>
+  </div>
+</section>
 <main>
   <section>
     <div class="section-title"><h2>Miner payouts</h2><small id="minersCount"></small></div>
@@ -263,6 +287,11 @@ dialog h3{margin:18px 0 6px}
     </table>
     <p id="hint" class="hint"></p>
     <div class="evidence">
+      <details class="fold" id="recoveryProof" hidden>
+        <summary>Dropped share evidence<small id="jobSlot"></small></summary>
+        <dl id="proofIds" class="ids"></dl>
+        <p class="explain">The accounting transaction records the work offchain. The miner’s claim spends from the reward after boarding. The Bitcoin withdrawal is a separate transaction.</p>
+      </details>
       <details class="fold" id="commitments">
         <summary>Transaction records<small id="shortRoot"></small></summary>
         <dl id="records" class="ids"></dl>
@@ -296,21 +325,26 @@ dialog h3{margin:18px 0 6px}
   </aside>
 </main>
 <footer class="notice">
-  <strong>Local regtest only.</strong> The pool can omit work from its published log. Miners can verify the split against the shares they see. The operator and delegate can each stall payment and together can redirect unpaid funds. Emergency recovery requires all original miners.
+  <strong>Local regtest research.</strong> <span id="model">Three miners score shares through the Stratum V2 reference pool, credit work on Arkade, and redeem from one shared coinbase contract.</span>
 </footer>
 </div>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="close-line"><h2 id="guideTitle">How payouts work</h2><button class="close" aria-label="Close guide">×</button></div>
   <h3>One pool, one shared output</h3>
   <p class="explain">Workers connect to a central pool through the Stratum V2 reference translator. They need no peer network. The reference pool’s <code>solo</code> identity can send the full reward to a shared contract, so individual contributions still earn pooled payouts.</p>
+  <div id="recoveryGuide" hidden>
+    <h3>Recover a dropped share</h3>
+    <p class="explain">The lab modifies the reference pool to ignore one specific submission before acknowledging it. The accounting contract binds each job slot to a miner and a block header prefix before scoring. The miner can submit the work directly to Arkade. The contract checks the proof of work and allows each slot to earn credit only once.</p>
+    <p class="explain">The Arkade operator signs each accounting update. Miners verify the ledger lineage and the exact payout before mining the next job.</p>
+  </div>
   <h3>Score the preceding window</h3>
-  <p class="explain">The demo counts accepted shares in the preceding window and deducts the boarding fee from the reward. A miner’s fraction of the remaining sats matches their fraction of shares, with whole-satoshi rounding. Miners check the proposed reward output against that split before hashing.</p>
+  <p class="explain">The demo counts credited shares in the preceding window and deducts the boarding fee from the reward. A miner’s fraction of the remaining sats matches their fraction of shares, with whole-satoshi rounding. Miners check the proposed reward output against that split before hashing.</p>
   <h3>Wait for maturity</h3>
   <p class="explain">Bitcoin first allows a coinbase spend 100 blocks after its block. The Arkade operator and delegate can then board the reward into a shared virtual output.</p>
   <h3>Redeem each share of the reward</h3>
   <p class="explain">Each miner signs a payout authorization. A claim proves membership in the tree of unpaid balances, pays that miner and removes their entry from the next tree. Claim authorizations and submissions run automatically in this lab.</p>
-  <h3>What still requires trust</h3>
-  <p class="explain">The pool controls which shares it publishes. The operator and delegate can stall a claim or collude to redirect funds. The delayed rescue path needs every original miner, including those already paid.</p>
+  <h3>Verify the ledger</h3>
+  <p class="explain">Every credit checks a slot proof, hashes the full 80-byte header twice, and advances the 132-byte credit bitmap. Workers check the resulting share counts and payout contract before hashing.</p>
 </dialog>
 <dialog id="minerPanel" aria-labelledby="minerTitle">
   <div class="close-line"><h2 id="minerTitle"></h2><button class="close" aria-label="Close miner">×</button></div>
@@ -323,7 +357,7 @@ dialog h3{margin:18px 0 6px}
   <dl id="minerIds" class="ids"></dl>
   <p class="hint" id="claimNote"></p>
 </dialog>
-<script id="initial" type="application/json">{"phase": "complete", "detail": "All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest.", "version": "499b92f4", "pool": "127.0.0.1:62320", "translator": "127.0.0.1:50062, 127.0.0.1:59150, 127.0.0.1:65507", "height": 301, "tip": 412, "reward": 1250000000, "fee": 2000, "root": "267f299ab1dae0f75e74dd095fd1a62c956b3ffd2f6954c037c1471657944d74", "coinbase": "6f3840faee66f75b04eb6181d6db48f2c75243ac813c54b310c4333e5856b3c6", "batch": "1462661333d6f7389e14bea1713e41883bc73a9b1f4f1c9bb6401dfe710d2555", "events": ["Preparing Bitcoin Core and the pinned Stratum reference applications.", "Starting the isolated Bitcoin Core and Arkade operator.", "Funding the regtest operator and synchronizing the indexer.", "SRI pool connected to Bitcoin Core over IPC.", "Three miners received the shared opening contract.", "Pool accepted share 1 of 6 from Rig 01.", "Pool accepted share 2 of 6 from Rig 02.", "Pool accepted share 3 of 6 from Rig 03.", "Pool accepted share 4 of 6 from Rig 01.", "Pool accepted share 5 of 6 from Rig 02.", "Pool accepted share 6 of 6 from Rig 01.", "Signed share window closed. Reopening channels for the payout contract.", "All three workers verified the exact payout. Four altered fixtures failed.", "SRI submitted the winning block. Core confirmed the shared coinbase.", "25 blocks mined since the reward.", "50 blocks mined since the reward.", "75 blocks mined since the reward.", "99 blocks mined since the reward.", "100 blocks mined since the reward.", "Coinbase mature. Boarding one contract VTXO.", "The signed batch created one claim balance.", "Rig 03 received 208,333,000 sats in a miner-owned VTXO.", "Rig 01 received 624,999,000 sats in a miner-owned VTXO.", "Rig 02 received 416,666,000 sats in a miner-owned VTXO.", "Testing an independent Bitcoin withdrawal with the operator stopped.", "Bitcoin Core confirmed the withdrawal by Rig 01.", "All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest."], "checks": [{"name": "Receipt and payout checks", "pass": true}, {"name": "Winning header and coinbase", "pass": true}, {"name": "Coinbase maturity", "pass": true}, {"name": "Signed batch and payout root", "pass": true}, {"name": "Replay and diversion refused", "pass": true}, {"name": "Independent withdrawal", "pass": true}, {"name": "Independent transcript replay", "pass": true}], "rows": [{"name": "Rig 01", "key": "4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67", "shares": 3, "amount": 624999000, "claim": "55147c0d2674a57172fb9b298f75ea368915ac8982ee4fea822bab07235948b8"}, {"name": "Rig 02", "key": "b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273", "shares": 2, "amount": 416666000, "claim": "f1d8447662fad91250b9d39dbcdd22d634504925a3aa28d628cdf548c5c80ae6"}, {"name": "Rig 03", "key": "6ee876caf98cc7d6c0d236d5c77d5bf0c59998e8ec29245a5a139097abeccef0", "shares": 1, "amount": 208333000, "claim": "b10dea3c9a43c87e3d66b7a6567e2e276d4bb6243cb2ba416483d0c4936c8c74"}], "batchHeight": 402, "withdrawnBy": "Rig 01", "withdrawal": "82dd6956d3552f0ce35015071a2ec9487d0a0f067906b308e105d7eb63253e10"}</script>
+<script id="initial" type="application/json">{"phase":"complete","detail":"All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest.","version":"499b92f4","pool":"127.0.0.1:62320","translator":"127.0.0.1:50062, 127.0.0.1:59150, 127.0.0.1:65507","height":301,"tip":412,"reward":1250000000,"fee":2000,"root":"267f299ab1dae0f75e74dd095fd1a62c956b3ffd2f6954c037c1471657944d74","coinbase":"6f3840faee66f75b04eb6181d6db48f2c75243ac813c54b310c4333e5856b3c6","batch":"1462661333d6f7389e14bea1713e41883bc73a9b1f4f1c9bb6401dfe710d2555","events":["Preparing Bitcoin Core and the pinned Stratum reference applications.","Starting the isolated Bitcoin Core and Arkade operator.","Funding the regtest operator and synchronizing the indexer.","SRI pool connected to Bitcoin Core over IPC.","Three miners received the shared opening contract.","Pool accepted share 1 of 6 from Rig 01.","Pool accepted share 2 of 6 from Rig 02.","Pool accepted share 3 of 6 from Rig 03.","Pool accepted share 4 of 6 from Rig 01.","Pool accepted share 5 of 6 from Rig 02.","Pool accepted share 6 of 6 from Rig 01.","Signed share window closed. Reopening channels for the payout contract.","All three workers verified the exact payout. Four altered fixtures failed.","SRI submitted the winning block. Core confirmed the shared coinbase.","25 blocks mined since the reward.","50 blocks mined since the reward.","75 blocks mined since the reward.","99 blocks mined since the reward.","100 blocks mined since the reward.","Coinbase mature. Boarding one contract VTXO.","The signed batch created one claim balance.","Rig 03 received 208,333,000 sats in a miner-owned VTXO.","Rig 01 received 624,999,000 sats in a miner-owned VTXO.","Rig 02 received 416,666,000 sats in a miner-owned VTXO.","Testing an independent Bitcoin withdrawal with the operator stopped.","Bitcoin Core confirmed the withdrawal by Rig 01.","All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest."],"checks":[{"name":"Receipt and payout checks","pass":true},{"name":"Winning header and coinbase","pass":true},{"name":"Coinbase maturity","pass":true},{"name":"Signed batch and payout root","pass":true},{"name":"Replay and diversion refused","pass":true},{"name":"Independent withdrawal","pass":true},{"name":"Independent transcript replay","pass":true}],"rows":[{"name":"Rig 01","key":"4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67","shares":3,"amount":624999000,"claim":"55147c0d2674a57172fb9b298f75ea368915ac8982ee4fea822bab07235948b8"},{"name":"Rig 02","key":"b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273","shares":2,"amount":416666000,"claim":"f1d8447662fad91250b9d39dbcdd22d634504925a3aa28d628cdf548c5c80ae6"},{"name":"Rig 03","key":"6ee876caf98cc7d6c0d236d5c77d5bf0c59998e8ec29245a5a139097abeccef0","shares":1,"amount":208333000,"claim":"b10dea3c9a43c87e3d66b7a6567e2e276d4bb6243cb2ba416483d0c4936c8c74"}],"batchHeight":402,"withdrawnBy":"Rig 01","withdrawal":"82dd6956d3552f0ce35015071a2ec9487d0a0f067906b308e105d7eb63253e10"}</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -341,6 +375,28 @@ const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 const cube='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><path d="M2 5.8 10 1.6l8 4.2L10 10Z" fill="#ffc48c"/><path d="M2 5.8v8.4l8 4.2 8-4.2V5.8M10 10v8.4"/></svg>';
 let state={}, net, total, selectedKey=null, lastData='';
 const idField=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd class="id-line">'+(value?'<code>'+esc(value)+'</code><button class="copy" aria-label="Copy '+esc(label)+'">Copy</button>':'<small>Pending</small>')+'</dd></div>';
+const originalModel=byId('model').textContent;
+function renderRecovery(d,rows){
+  for(const id of ['recovery','recoveryProof','recoveryGuide'])byId(id).hidden=!d;
+  set('shareLabel',d?'Credited shares':'Pool shares');
+  set('model',d?'Direct submission credits the ignored share through Arkade while the SRI pool is paused.':originalModel);
+  if(!d)return;
+  const miner=d.miner||'The miner', row=rows.find(r=>r.name===d.miner);
+  const dropped=d.shareHash||d.recovered;
+  const accepted=d.poolShares, extra=d.extraBitcoinTxs;
+  const amount=valid(row?.amount)?row.amount:d.amount;
+  const paid=d.recovered&&row?.claim&&valid(amount);
+  set('outcome',paid?miner+' received '+fmt(amount)+' sats':d.recovered?'Dropped share recovered':dropped?'Pool ignored a share':'Testing direct submission');
+  const drop='The modified pool deliberately ignored one share before acknowledgment. ';
+  set('recoveryStory',d.recovered?drop+miner+' submitted the work directly to Arkade. The operator verified it and signed the ledger update without a pool signature.':dropped?drop+'Waiting for Arkade to credit the work.':'The pool will ignore one valid share so the miner can submit it directly to Arkade.');
+  set('submitted',fmt(d.submitted??(dropped&&valid(accepted)?accepted+1:null)));
+  set('poolAccepted',fmt(accepted));
+  set('credited',fmt(d.credits));
+  set('accountingCost',valid(extra)?fmt(extra)+' extra Bitcoin transaction'+(extra===1?'':'s')+' for share accounting':'');
+  byId('accountingCost').classList.toggle('bad',valid(extra)&&extra>0);
+  set('jobSlot',valid(d.slot)?'Job slot '+fmt(d.slot):'');
+  byId('proofIds').innerHTML=idField('Ignored share hash',d.shareHash)+idField('Arkade accounting transaction ID',d.ledgerTx)+idField(miner+' claim transaction ID',row?.claim);
+}
 function minerDetails(i) {
   const r=state.rows[i];
   if(!r)return;
@@ -349,7 +405,7 @@ function minerDetails(i) {
   set('personalShares',fmt(r.shares));
   set('personalWeight',pct(r.shares,total));
   set('personalNet',fmt(r.amount));
-  set('formula',valid(net)&&total&&valid(r.amount)?'The miner receives '+fmt(r.amount)+' of the '+fmt(net)+' available sats for '+fmt(r.shares)+' of '+fmt(total)+' shares. The largest fractional remainders receive the leftover sats.':'Payouts appear after the accepted share window closes and the reward is known.');
+  set('formula',valid(net)&&total&&valid(r.amount)?'The miner receives '+fmt(r.amount)+' of the '+fmt(net)+' available sats for '+fmt(r.shares)+' of '+fmt(total)+' shares. The largest fractional remainders receive the leftover sats.':'Payouts appear after the scoring window closes and the reward is known.');
   byId('minerIds').innerHTML=idField('Miner public key',r.key)+idField('Claim transaction ID',r.claim);
   set('claimNote',r.claim?'This claim paid an Arkade virtual output. Withdrawing on Bitcoin is a separate step.':'The transaction ID appears here when the miner redeems.');
 }
@@ -371,7 +427,8 @@ function render(s) {
   const maturity=elapsed===null?'':' · '+fmt(Math.min(elapsed,100))+' / 100 blocks';
   set('stage','Bitcoin regtest'+(phase==='maturing'?maturity:valid(s.tip)?' · Tip '+fmt(s.tip):''));
   const paid=rows.filter(r=>r.claim).length;
-  set('shares',rows.length?fmt(total):'—');
+  renderRecovery(s.direct,rows);
+  set('shares',s.direct?fmt(s.direct.credits):rows.length?fmt(total):'—');
   set('block',valid(s.height)?'#'+fmt(s.height):'—');
   set('claimed',rows.length?fmt(paid)+' / '+fmt(rows.length):'—');
   set('minersCount',rows.length?fmt(rows.length)+(rows.length===1?' miner':' miners'):'');
@@ -396,7 +453,7 @@ function render(s) {
   set('net',fmt(net));
   const settled=valid(net)&&valid(allocated);
   byId('reconcile').classList.toggle('bad',settled&&allocated!==net);
-  set('reconcile',settled?(allocated===net?'The payouts account for every sat after the fee.':'The recorded payouts differ from the net reward by '+fmt(Math.abs(allocated-net))+' sats.'):'Accepted shares determine each miner’s fraction of the net reward.');
+  set('reconcile',settled?(allocated===net?'The payouts account for every sat after the fee.':'The recorded payouts differ from the net reward by '+fmt(Math.abs(allocated-net))+' sats.'):'Credited shares determine each miner’s fraction of the net reward.');
   set('nChecks',checks.length?checks.filter(c=>c.pass).length+' / '+checks.length+' passed':'');
   byId('checks').innerHTML=checks.length?checks.map(c=>'<li class="'+(c.pass?'':'bad')+'"><span class="mark" aria-label="'+(c.pass?'Passed':'Failed')+'">'+(c.pass?'✓':'×')+'</span>'+esc(c.name)+'</li>').join(''):'<li><small>Checks will appear as the run progresses.</small></li>';
   set('shortRoot',short(s.root));

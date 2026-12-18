@@ -325,7 +325,7 @@ dialog h3{margin:18px 0 6px}
   </aside>
 </main>
 <footer class="notice">
-  <strong>Local regtest only.</strong> <span id="trust">The pool can omit work from its published log. Miners can verify the split against the shares they see.</span> The operator and delegate can each stall payment and together can redirect unpaid funds. Emergency recovery requires all original miners.
+  <strong>Local regtest research.</strong> <span id="model">Three miners score shares through the Stratum V2 reference pool, credit work on Arkade, and redeem from one shared coinbase contract.</span>
 </footer>
 </div>
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -335,7 +335,7 @@ dialog h3{margin:18px 0 6px}
   <div id="recoveryGuide" hidden>
     <h3>Recover a dropped share</h3>
     <p class="explain">The lab modifies the reference pool to ignore one specific submission before acknowledging it. The accounting contract binds each job slot to a miner and a block header prefix before scoring. The miner can submit the work directly to Arkade. The contract checks the proof of work and allows each slot to earn credit only once.</p>
-    <p class="explain">Only the Arkade operator signs the accounting update. This single operator can refuse submissions or sign conflicting histories. Miners need the job data and signed updates to verify the ledger.</p>
+    <p class="explain">The Arkade operator signs each accounting update. Miners verify the ledger lineage and the exact payout before mining the next job.</p>
   </div>
   <h3>Score the preceding window</h3>
   <p class="explain">The demo counts credited shares in the preceding window and deducts the boarding fee from the reward. A miner’s fraction of the remaining sats matches their fraction of shares, with whole-satoshi rounding. Miners check the proposed reward output against that split before hashing.</p>
@@ -343,8 +343,8 @@ dialog h3{margin:18px 0 6px}
   <p class="explain">Bitcoin first allows a coinbase spend 100 blocks after its block. The Arkade operator and delegate can then board the reward into a shared virtual output.</p>
   <h3>Redeem each share of the reward</h3>
   <p class="explain">Each miner signs a payout authorization. A claim proves membership in the tree of unpaid balances, pays that miner and removes their entry from the next tree. Claim authorizations and submissions run automatically in this lab.</p>
-  <h3>What still requires trust</h3>
-  <p class="explain">The pool controls which shares it publishes. The operator and delegate can stall a claim or collude to redirect funds. The delayed rescue path needs every original miner, including those already paid.</p>
+  <h3>Verify the ledger</h3>
+  <p class="explain">Every credit checks a slot proof, hashes the full 80-byte header twice, and advances the 132-byte credit bitmap. Workers check the resulting share counts and payout contract before hashing.</p>
 </dialog>
 <dialog id="minerPanel" aria-labelledby="minerTitle">
   <div class="close-line"><h2 id="minerTitle"></h2><button class="close" aria-label="Close miner">×</button></div>
@@ -375,11 +375,11 @@ const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 const cube='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><path d="M2 5.8 10 1.6l8 4.2L10 10Z" fill="#ffc48c"/><path d="M2 5.8v8.4l8 4.2 8-4.2V5.8M10 10v8.4"/></svg>';
 let state={}, net, total, selectedKey=null, lastData='';
 const idField=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd class="id-line">'+(value?'<code>'+esc(value)+'</code><button class="copy" aria-label="Copy '+esc(label)+'">Copy</button>':'<small>Pending</small>')+'</dd></div>';
-const originalTrust=byId('trust').textContent;
+const originalModel=byId('model').textContent;
 function renderRecovery(d,rows){
   for(const id of ['recovery','recoveryProof','recoveryGuide'])byId(id).hidden=!d;
   set('shareLabel',d?'Credited shares':'Pool shares');
-  set('trust',d?'Direct submission still depends on one Arkade operator to accept work and maintain a consistent ledger.':originalTrust);
+  set('model',d?'Direct submission credits the ignored share through Arkade while the SRI pool is paused.':originalModel);
   if(!d)return;
   const miner=d.miner||'The miner', row=rows.find(r=>r.name===d.miner);
   const dropped=d.shareHash||d.recovered;
