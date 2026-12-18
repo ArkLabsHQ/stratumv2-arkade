@@ -1,0 +1,307 @@
+{
+  "profile": "pair",
+  "operator": "82eb044a769a29e5c4930631685b1147fa5ffbc9f3186ebb4b76fdf88cc56c48",
+  "shares": [
+    {
+      "parent": "0000000000000000000000000000000000000000000000000000000000000000",
+      "miner": "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+      "job": "00801fc400000100000001000000000000002000004e0002000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2a016a2030b8a2fefff6a6a504a2b5da8438ca6bc21af67fc4719562b4173b3c1dcf5347066300ffffffff0200f2052a01000000225120e05b13c5bf4f22c28fd93a97d00fc7b9dd909dd4d0d80561ac4c2e750a7bc3730000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf900000000",
+      "prev": "0080203000000100000001000000ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61e2945206bffff7f20",
+      "submit": "00801b1d0000010000000100000001000000000000002945206b000000200401000000",
+      "signatures": [],
+      "header": "00000020ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61edfed747ae9e27ad82dd0d2ee796ed986b2190c602dee899ba3741d4fade19ec72945206bffff7f2000000000",
+      "block": false,
+      "txid": "c79ee1ad4f1d74a39b89ee2d600c19b286d96e79eed2d02dd87ae2e97a74eddf",
+      "height": 106,
+      "template": {
+        "capabilities": [
+          "proposal"
+        ],
+        "version": 536870912,
+        "rules": [
+          "csv",
+          "!segwit",
+          "taproot"
+        ],
+        "vbavailable": {},
+        "vbrequired": 0,
+        "previousblockhash": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed",
+        "transactions": [],
+        "coinbaseaux": {},
+        "coinbasevalue": 5000000000,
+        "longpollid": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed106",
+        "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+        "mintime": 1797276969,
+        "mutable": [
+          "time",
+          "transactions",
+          "prevblock"
+        ],
+        "noncerange": "00000000ffffffff",
+        "sigoplimit": 80000,
+        "sizelimit": 4000000,
+        "weightlimit": 4000000,
+        "curtime": 1797276969,
+        "bits": "207fffff",
+        "height": 106,
+        "default_witness_commitment": "6a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf9"
+      }
+    },
+    {
+      "parent": "86c501ef3cce0a53b77d0fd83cf57a39269baf4752c62351eae56880809c885f",
+      "miner": "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+      "job": "00801fc400000100000002000000000000002000004e0002000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2a016a207620754c3eeb98058c094ab8a49ad8ef304b9bb259a0d2045d7013cd42851dbe066300ffffffff0200f2052a01000000225120e05b13c5bf4f22c28fd93a97d00fc7b9dd909dd4d0d80561ac4c2e750a7bc3730000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf900000000",
+      "prev": "0080203000000100000002000000ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61e2945206bffff7f20",
+      "submit": "00801b1d0000010000000200000002000000020000002945206b000000200402000000",
+      "signatures": [],
+      "header": "00000020ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61e561d225fc7195ae4eb5ea6ebbf14368bd6c36b7516e0561cc20d305d36a0142b2945206bffff7f2002000000",
+      "block": false,
+      "txid": "2b14a0365d300dc21c56e016756bc3d68b3614bfeba65eebe45a19c75f221d56",
+      "height": 106,
+      "template": {
+        "capabilities": [
+          "proposal"
+        ],
+        "version": 536870912,
+        "rules": [
+          "csv",
+          "!segwit",
+          "taproot"
+        ],
+        "vbavailable": {},
+        "vbrequired": 0,
+        "previousblockhash": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed",
+        "transactions": [],
+        "coinbaseaux": {},
+        "coinbasevalue": 5000000000,
+        "longpollid": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed106",
+        "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+        "mintime": 1797276969,
+        "mutable": [
+          "time",
+          "transactions",
+          "prevblock"
+        ],
+        "noncerange": "00000000ffffffff",
+        "sigoplimit": 80000,
+        "sizelimit": 4000000,
+        "weightlimit": 4000000,
+        "curtime": 1797276969,
+        "bits": "207fffff",
+        "height": 106,
+        "default_witness_commitment": "6a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf9"
+      }
+    },
+    {
+      "parent": "b8721b1d554b5e714def86a0ecde7b5ae760f2dcdb0fcd3f925d4fd252db575e",
+      "miner": "8a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70f",
+      "job": "00801fc400000100000003000000000000002000004e0002000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2a016a2048d77b60f12da6a25eed506b2cc211b366ff597694024d576f80c7197c2a01f5066300ffffffff0200f2052a01000000225120315dbb2b0151329e70dac7eda6c66949d692207fb565ff3cc281d4ac0860d9f20000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf900000000",
+      "prev": "0080203000000100000003000000ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61e2945206bffff7f20",
+      "submit": "00801b1d0000010000000300000003000000010000002945206b000000200400000000",
+      "signatures": [
+        "f578d8f16a777510ad3d52a66ee3a50401c6e07bae7876b681cb1f7647d16111b33dff4caefb3de44c44e3a1c70762d654b81c4c3e92ab7216ae3f7f48662d99",
+        "13c5b84e194647c4577111b084c169649e8e281d62f066f2e49fec89e4fdb4717c4ee4b25d813e417b40c7b1cac771247a7e6c04723192f4c38fa8edf236b388"
+      ],
+      "header": "00000020ed354c488e9c85a1265e6956ed2ef206603332a9d75896d92b0615e8c963f61e269b1bcf90b7d5a991af3c5e5b08babf25740eeecc744ab740a416eade3f650c2945206bffff7f2001000000",
+      "block": true,
+      "txid": "0c653fdeea16a440b74a74ccee0e7425bfba085b5e3caf91a9d5b790cf1b9b26",
+      "height": 106,
+      "template": {
+        "capabilities": [
+          "proposal"
+        ],
+        "version": 536870912,
+        "rules": [
+          "csv",
+          "!segwit",
+          "taproot"
+        ],
+        "vbavailable": {},
+        "vbrequired": 0,
+        "previousblockhash": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed",
+        "transactions": [],
+        "coinbaseaux": {},
+        "coinbasevalue": 5000000000,
+        "longpollid": "1ef663c9e815062bd99658d7a932336006f22eed56695e26a1859c8e484c35ed106",
+        "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+        "mintime": 1797276969,
+        "mutable": [
+          "time",
+          "transactions",
+          "prevblock"
+        ],
+        "noncerange": "00000000ffffffff",
+        "sigoplimit": 80000,
+        "sizelimit": 4000000,
+        "weightlimit": 4000000,
+        "curtime": 1797276969,
+        "bits": "207fffff",
+        "height": 106,
+        "default_witness_commitment": "6a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf9"
+      }
+    },
+    {
+      "parent": "578013c5a270f541592429008a3f2f98360bc7f2b9a6e9b34a0b58dd166b47cb",
+      "miner": "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+      "job": "00801fe400000100000004000000000000002000011197209db70422500cd671c85551f951c3d63ab40611f7f2f6191a0266a3108e4e0002000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2a016b2032f1bd5eb2ef1fb1c3a08a88791e65d6b4d1e8103ad230bd63d38ed28fff0a0f066300ffffffff023922062a010000002251206d1c0602cb404819b1bfe4ff2ac2074ab68e27e2f1dbc724b5fd422fb49bd18d0000000000000000266a24aa21a9ed6421072129a6e97e0190f99f9c69cedbe313674df7f60702a79ed91c34dd350100000000",
+      "prev": "0080203000000100000004000000cb476b16dd580b4ab3e9a6b9f2c70b36982f3f8a0029245941f570a2c51380572945206bffff7f20",
+      "submit": "00801b1d0000010000000400000004000000000000002945206b000000200400000000",
+      "signatures": [
+        "c4f8f41465d4f548406200c2831704ee25e205ae41604f81dde7523828d8b124db2bd6b568b724ded8b1e423c3982946fc0f4c75693d007cc23c691b1c6c0a7d",
+        "a8eed368d1965fc1b6848c829bec0e18b57c606c7a95bc5733c017c3790e611c79c311e555cdd308a12dc40d44c7ac31d78003099833bee5884fde30622283f4"
+      ],
+      "header": "00000020cb476b16dd580b4ab3e9a6b9f2c70b36982f3f8a0029245941f570a2c51380579ace12466865fff3bbd0c586f6b132554f2a391b0d46fe69bb21199ea585ad7f2945206bffff7f2000000000",
+      "block": true,
+      "txid": "0821bc906ea9b4680c216cd02e75a53d4311be585aa36d92d231a568ad34d2e5",
+      "height": 107,
+      "template": {
+        "capabilities": [
+          "proposal"
+        ],
+        "version": 536870912,
+        "rules": [
+          "csv",
+          "!segwit",
+          "taproot"
+        ],
+        "vbavailable": {},
+        "vbrequired": 0,
+        "previousblockhash": "578013c5a270f541592429008a3f2f98360bc7f2b9a6e9b34a0b58dd166b47cb",
+        "transactions": [
+          {
+            "data": "020000000001012cbab8afa2d3296a3de78541ef4339b7caad324eb1b6d253f4afe137f84776180000000000ffffffff01c7c1052a010000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326001015100000000",
+            "txid": "8e10a366021a19f6f2f71106b43ad6c351f95155c871d60c502204b79d209711",
+            "hash": "6308899a0911e72adf3974d38fd30481f6bdb8d4863206be48164ad40fcdbaa6",
+            "depends": [],
+            "fee": 12345,
+            "sigops": 0,
+            "weight": 381
+          }
+        ],
+        "coinbaseaux": {},
+        "coinbasevalue": 5000012345,
+        "longpollid": "578013c5a270f541592429008a3f2f98360bc7f2b9a6e9b34a0b58dd166b47cb108",
+        "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+        "mintime": 1797276969,
+        "mutable": [
+          "time",
+          "transactions",
+          "prevblock"
+        ],
+        "noncerange": "00000000ffffffff",
+        "sigoplimit": 80000,
+        "sizelimit": 4000000,
+        "weightlimit": 4000000,
+        "curtime": 1797276969,
+        "bits": "207fffff",
+        "height": 107,
+        "default_witness_commitment": "6a24aa21a9ed6421072129a6e97e0190f99f9c69cedbe313674df7f60702a79ed91c34dd3501"
+      }
+    }
+  ],
+  "window": [
+    "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+    "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+    "8a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70f",
+    "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1"
+  ],
+  "diversion": {
+    "job": "00801fe400000100000004000000000000002000011197209db70422500cd671c85551f951c3d63ab40611f7f2f6191a0266a3108e4e0002000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2a016b2032f1bd5eb2ef1fb1c3a08a88791e65d6b4d1e8103ad230bd63d38ed28fff0a0f066300ffffffff023922062a0100000022512082eb044a769a29e5c4930631685b1147fa5ffbc9f3186ebb4b76fdf88cc56c480000000000000000266a24aa21a9ed6421072129a6e97e0190f99f9c69cedbe313674df7f60702a79ed91c34dd350100000000",
+    "miner": "job differs from local template or payout",
+    "coreProposal": "valid without PoW check"
+  },
+  "contracts": [
+    {
+      "script": "049a86814a05cf9384df000474797065f86908726567697374657288166f6e636861696e5f6f75747075745f696e6465786573f869025b5d88d2529dd4529dcd519dcdc97853799302d007939dd5539d00d1519d2001b6f56b023ee4a9af22503b16a1ac34dc4f5808f588f4a5d257913f53f0e9e78800cf7c9d51d1519d20e16de5a52dddc036982d313a84691f8b0cb941742b6374e5496a5257a91903ce8851cf7c9d52d17c7877774f9d52cf009c",
+      "coin": "51206d1c0602cb404819b1bfe4ff2ac2074ab68e27e2f1dbc724b5fd422fb49bd18d",
+      "leaf": "206066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1ad208a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70fad204f68ba25353c42e4f62a747f9bdb349bb291dcc81b5e872b7adaf81d4541b97dac",
+      "control": "c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0c3ad92b63a51eb2f702a456fa444355f7777f9b2052d80020e5afc216faf37ea",
+      "operator": "82eb044a769a29e5c4930631685b1147fa5ffbc9f3186ebb4b76fdf88cc56c48",
+      "exitLeaf": "0178b275206066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1ad208a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70fac",
+      "exitControl": "c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0f2cddeec88c0758af7d57d4a0d57e3f9f8cae3d6f03a4fbec402b0167b1498ec",
+      "amount": 5000012345,
+      "outputs": [
+        {
+          "amount": 3750007759,
+          "script": "512001b6f56b023ee4a9af22503b16a1ac34dc4f5808f588f4a5d257913f53f0e9e7"
+        },
+        {
+          "amount": 1250002586,
+          "script": "5120e16de5a52dddc036982d313a84691f8b0cb941742b6374e5496a5257a91903ce"
+        }
+      ],
+      "fallback": [
+        {
+          "amount": 3750007759,
+          "script": "51203f8395a6e42f8d4eb471f874ad77fa52eed474fe3a281815d9c05b23d6410d8b"
+        },
+        {
+          "amount": 1250002586,
+          "script": "5120de6b72d0e880fa2c9e424a5a656558946eba1546bc9f83afb5c423454e89adfd"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    [
+      {
+        "key": "6066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1",
+        "amount": 3750007759
+      },
+      {
+        "key": "8a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70f",
+        "amount": 1250002586
+      }
+    ]
+  ],
+  "exitSignatures": [
+    [
+      "c4f8f41465d4f548406200c2831704ee25e205ae41604f81dde7523828d8b124db2bd6b568b724ded8b1e423c3982946fc0f4c75693d007cc23c691b1c6c0a7d",
+      "a8eed368d1965fc1b6848c829bec0e18b57c606c7a95bc5733c017c3790e611c79c311e555cdd308a12dc40d44c7ac31d78003099833bee5884fde30622283f4"
+    ]
+  ],
+  "exits": [
+    "02000000000101e5d234ad68a531d2926da35a58be11433da5752ed06c210c68b4a96e90bc210800000000007800000002cf9384df000000002251203f8395a6e42f8d4eb471f874ad77fa52eed474fe3a281815d9c05b23d6410d8b9a86814a00000000225120de6b72d0e880fa2c9e424a5a656558946eba1546bc9f83afb5c423454e89adfd0440a8eed368d1965fc1b6848c829bec0e18b57c606c7a95bc5733c017c3790e611c79c311e555cdd308a12dc40d44c7ac31d78003099833bee5884fde30622283f440c4f8f41465d4f548406200c2831704ee25e205ae41604f81dde7523828d8b124db2bd6b568b724ded8b1e423c3982946fc0f4c75693d007cc23c691b1c6c0a7d480178b275206066ad1fa1091abf1b9b616d0bc6d884adfd381042feecb99c881dda6ebdbca1ad208a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70fac41c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0f2cddeec88c0758af7d57d4a0d57e3f9f8cae3d6f03a4fbec402b0167b1498ec00000000"
+  ],
+  "height": 107,
+  "txid": "0821bc906ea9b4680c216cd02e75a53d4311be585aa36d92d231a568ad34d2e5",
+  "intents": [
+    {
+      "proof": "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",
+      "missing": "cHNidP8BAP16AQIAAAACmLtAPVCJKkGctEQnpmMMB1YACP2DxOlXSPvHzBzp0wcAAAAAAP/////l0jStaKUx0pJto1pYvhFDPaV1LtBsIQxotKlukLwhCAAAAAAA/////wPPk4TfAAAAACJRIAG29WsCPuSpryJQOxahrDTcT1gI9Yj0pdJXkT9T8OnnmoaBSgAAAAAiUSDhbeWlLd3ANpgtMTqEaR+LDLlBdCtjdOVJalJXqRkDzgAAAAAAAAAAv2pMvEFSSwG2AQEBALAEmoaBSgXPk4TfAAR0eXBl+GkIcmVnaXN0ZXKIFm9uY2hhaW5fb3V0cHV0X2luZGV4ZXP4aQJbXYjSUp3UUp3NUZ3NyXhTeZMC0AeTndVTnQDRUZ0gAbb1awI+5KmvIlA7FqGsNNxPWAj1iPSl0leRP1Pw6eeIAM98nVHRUZ0g4W3lpS3dwDaYLTE6hGkfiwy5QXQrY3TlSWpSV6kZA86IUc98nVLRfHh3d0+dUs8AnAEAAAAAAAEJqXsidHlwZSI6InJlZ2lzdGVyIiwib25jaGFpbl9vdXRwdXRfaW5kZXhlcyI6W10sInZhbGlkX2F0IjowLCJleHBpcmVfYXQiOjAsImNvc2lnbmVyc19wdWJsaWNfa2V5cyI6WyIwMjc5YmU2NjdlZjlkY2JiYWM1NWEwNjI5NWNlODcwYjA3MDI5YmZjZGIyZGNlMjhkOTU5ZjI4MTViMTZmODE3OTgiXX0AAQErAAAAAAAAAAAiUSBtHAYCy0BIGbG/5P8qwgdKto4n4vHbxyS1/UIvtJvRjQEDBAEAAABBFGBmrR+hCRq/G5thbQvG2ISt/TgQQv7suZyIHdpuvbyh8s3e7IjAdYr31X1KDVfj+fjK49bwOk++xAKwFnsUmOxB56hBdyyGuMZVQNx8ZaB9bxAkSU536U7vOAcVqCiTtZuB8dJWpCTwzclOqZtF06uz5e3Z38kpMZ1QYU6pApsfbQFCFcFQkpt0waBJVLeLS2A16XpeB4paDyjsltVHv+6azoA6wMOtkrY6UesvcCpFb6RENV93d/myBS2AAg5a/CFvrzfqZyBgZq0foQkavxubYW0LxtiErf04EEL+7LmciB3abr28oa0gigzJaPolVVdjM43Jtf05D2hGg44ho6nA/PYZ0B3O1w+tIE9ouiU1PELk9ip0f5vbNJuykdzIG16HK3ra+B1FQbl9rMAAAQErOSIGKgEAAAAiUSBtHAYCy0BIGbG/5P8qwgdKto4n4vHbxyS1/UIvtJvRjQEDBAEAAABBFGBmrR+hCRq/G5thbQvG2ISt/TgQQv7suZyIHdpuvbyh8s3e7IjAdYr31X1KDVfj+fjK49bwOk++xAKwFnsUmOxBnW63zn4EQnm4/SHZjTf1VU/N6R29Gu2neF+MX2aPc76NVoxKqJjLojuiS+SkDtMkvP1Jvh5a1QjrA2vLUtreegFCFcFQkpt0waBJVLeLS2A16XpeB4paDyjsltVHv+6azoA6wMOtkrY6UesvcCpFb6RENV93d/myBS2AAg5a/CFvrzfqZyBgZq0foQkavxubYW0LxtiErf04EEL+7LmciB3abr28oa0gigzJaPolVVdjM43Jtf05D2hGg44ho6nA/PYZ0B3O1w+tIE9ouiU1PELk9ip0f5vbNJuykdzIG16HK3ra+B1FQbl9rMAI3nRhcHRyZWW0AcBmIGBmrR+hCRq/G5thbQvG2ISt/TgQQv7suZyIHdpuvbyhrSCKDMlo+iVVV2Mzjcm1/TkPaEaDjiGjqcD89hnQHc7XD60gT2i6JTU8QuT2KnR/m9s0m7KR3MgbXocretr4HUVBuX2sAcBIAXiydSBgZq0foQkavxubYW0LxtiErf04EEL+7LmciB3abr28oa0gigzJaPolVVdjM43Jtf05D2hGg44ho6nA/PYZ0B3O1w+sAAAAAA==",
+      "vm": {
+        "correct": {
+          "accepted": true
+        },
+        "missingMiner": {
+          "accepted": false,
+          "reason": "invalid intent proof: missing signature for 8a0cc968fa25555763338dc9b5fd390f6846838e21a3a9c0fcf619d01dced70f"
+        },
+        "oneSat": {
+          "accepted": false,
+          "reason": "failed to execute arkade script: script=1 opcode=OP_NUMEQUALVERIFY position=121: OP_NUMEQUALVERIFY failed"
+        },
+        "redirect": {
+          "accepted": false,
+          "reason": "failed to execute arkade script: script=1 opcode=OP_EQUALVERIFY position=117: OP_EQUALVERIFY failed"
+        },
+        "extraOutput": {
+          "accepted": false,
+          "reason": "failed to execute arkade script: script=1 opcode=OP_NUMEQUALVERIFY position=79: OP_NUMEQUALVERIFY failed"
+        }
+      }
+    }
+  ],
+  "exitTxids": [
+    "49b2be4ed0e349e9eb0b7b390bd398f4ff67c9a9c0e526814151af5db13bc0e3"
+  ],
+  "core": {
+    "control99": "bad-txns-premature-spend-of-coinbase",
+    "99": "non-BIP68-final",
+    "control100": "mempool-script-verify-flag-failed (Locktime requirement not satisfied)",
+    "100": "non-BIP68-final",
+    "119": "non-BIP68-final",
+    "120": "allowed",
+    "redirect": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+  }
+}

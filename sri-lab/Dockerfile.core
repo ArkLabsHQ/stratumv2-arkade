@@ -1,0 +1,6 @@
+FROM rust:1.96-bookworm AS extract
+ADD --checksum=sha256:d3e4c58a35b1d0a97a457462c94f55501ad167c660c245cb1ffa565641c65074 https://bitcoincore.org/bin/bitcoin-core-31.0/bitcoin-31.0-x86_64-linux-gnu.tar.gz /tmp/core.tar.gz
+RUN tar xzf /tmp/core.tar.gz -C /tmp bitcoin-31.0/libexec/bitcoin-node
+
+FROM btcpayserver/bitcoin:31.0
+COPY --from=extract /tmp/bitcoin-31.0/libexec/bitcoin-node /usr/local/bin/bitcoind

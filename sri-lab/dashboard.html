@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>StratArkade V2</title>
+<style>
+:root{
+  --paper:#f8f7f2;--ink:#21241f;--sub:#5e635c;--rule:#d8d9cf;--green:#146047;
+  --orange:#f89743;--rust:#9c410b;--panel:#1b231f;--red:#9f3427;
+  --sans:"Segoe UI",system-ui,sans-serif;--display:Bahnschrift,"Arial Narrow",var(--sans);
+  --mono:"Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.5 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.13;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,47px);color:#fffdf6}
+h2{font-size:23px}
+h3{font-size:17px}
+code,.number{font-family:var(--mono);letter-spacing:-.025em}
+a{color:inherit;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d67019;outline-offset:4px}
+svg{display:block}
+small{font-size:13px;font-weight:400;color:var(--sub)}
+.wrap{max-width:1216px;margin:0 auto;padding:0 clamp(16px,4.7vw,58px)}
+header,.brand,.head-nav,.state,.section-title,.rowline,summary,.id-line,.close-line{display:flex;align-items:center}
+header,.section-title,.rowline,summary,.id-line,.close-line{justify-content:space-between}
+header{height:88px;gap:12px}
+.brand{font:600 23px/1 var(--display);letter-spacing:-.04em;gap:11px}
+.brand svg{height:39px;width:39px}
+.head-nav{gap:26px;font-size:14px}
+.state{color:var(--sub);gap:8px;font-size:13px}
+.state::before{content:"";width:7px;height:7px;border-radius:100%;background:#8c958d}
+.state[data-mode=live]::before{background:#207555;box-shadow:0 0 0 4px #dce8df}
+.state[data-mode=stale]::before{background:#bb590d}
+.link{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.link svg{width:17px;height:17px}
+.banner{display:grid;grid-template-columns:42fr 58fr;align-items:center;gap:18px;background:var(--panel);border-radius:17px;color:#e3e7df;padding:28px 32px 28px 38px;overflow:hidden}
+.banner .description{line-height:1.53;max-width:48ch;color:#c5cec7;font-size:15px;overflow-wrap:anywhere;margin-top:12px}
+.progress{display:flex;gap:5px;margin:23px 0 9px;width:100%;max-width:260px}
+.progress span{flex:1;background:#47514a;height:4px;border-radius:2px}
+.progress .done{background:#f89847}
+.progress .active{background:#fddbb3}
+.status-label{font:13px/1.4 var(--mono);color:#f3be8c}
+.diagram{min-width:0;position:relative}
+.diagram svg{width:100%;height:auto;color:#95a39a}
+.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:0}
+.labels div{display:grid;gap:3px}
+.labels small{font-size:13px;color:#b1bdb5}
+.labels strong{color:#fffef9;font:500 17px/1.3 var(--mono);letter-spacing:-.035em}
+.labels div+div{border-left:1px solid #3b4740}
+.warning{margin:10px 0;font-size:14px;color:var(--red)}
+.recovery{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:26px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.recovery p{font-size:14px;color:var(--sub);margin-top:7px;line-height:1.55}
+.recovery dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.recovery dl div+div{border-left:1px solid var(--rule)}
+.recovery dt{color:var(--sub);font-size:13px}
+.recovery dd{font:600 21px/1.6 var(--mono)}
+.recovery #accountingCost{font-size:13px;text-align:center;color:var(--green)}
+.recovery #accountingCost.bad{color:var(--red)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,30%);column-gap:clamp(28px,5vw,68px);row-gap:32px;margin:36px 0 0}
+section,aside{min-width:0}
+.section-title{gap:10px;margin-bottom:15px}
+.section-title small{font-size:14px}
+table{width:100%;border-spacing:0;border-collapse:collapse;line-height:1.4;table-layout:fixed}
+th,td{text-align:right;font-size:14px;padding:14px 0 14px 12px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+th{font-weight:500;color:var(--sub);font-size:13px;padding:0 0 10px 12px}
+th:first-child,td:first-child{padding-left:0;text-align:left;width:26%}
+th:nth-child(2){width:23%}
+th:nth-child(3){width:26%}
+tbody tr[data-index]{cursor:pointer}
+tbody tr[data-index]:hover{background:#f1eee4}
+.miner{font-weight:600;text-align:left;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px;width:100%}
+.miner svg{width:18px;height:18px;flex-shrink:0}
+.miner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amount{font:500 15px var(--mono);white-space:nowrap;letter-spacing:-.04em}
+.amount small{font:13px var(--sans)}
+.share-line{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.bar{height:6px;max-width:86px;width:68%;border-radius:3px;background:#e6e5dc;overflow:hidden}
+.bar i{display:block;height:100%;background:#dc742a;border-radius:3px}
+.claim{display:flex;align-items:center;gap:6px;justify-content:flex-end;color:var(--sub);font-size:13px}
+.claim svg{width:14px;height:15px;color:var(--sub);margin-left:3px}
+.claim.paid{font-weight:600;color:var(--green)}
+.claim.paid::before{content:"✓";font-family:var(--sans)}
+tfoot td{font-weight:600;border:0}
+.hint{color:var(--sub);font-size:13px;margin:8px 0 0;max-width:66ch}
+.empty{font-size:14px;padding:18px 0;color:var(--sub);text-align:left}
+aside{display:flex;flex-direction:column;gap:26px}
+.money .rowline{margin:9px 0 0;gap:10px}
+.money dt{font-size:14px;color:var(--sub)}
+.money dd{font:15px var(--mono)}
+.money .total{padding-top:12px;border-top:1px dashed #b3b7ab;margin-top:13px}
+.total dt{font-weight:600;color:var(--ink)}
+.total dd{font-size:18px;color:var(--green);font-weight:600}
+.checks{padding:0;list-style:none;display:grid;gap:10px}
+.checks li{display:flex;gap:9px;align-items:baseline;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.mark{font:600 13px var(--sans);color:var(--green)}
+.bad,.bad .mark{color:var(--red)}
+.fold{border-top:1px solid var(--rule)}
+.fold:last-child{border-bottom:1px solid var(--rule)}
+summary{gap:8px;list-style:none;min-height:55px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:22px/1 var(--mono);margin-left:10px}
+details[open] summary::after{content:"−"}
+summary small{margin-left:auto;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.explain{color:var(--sub);font-size:14px;max-width:73ch;margin-bottom:14px;line-height:1.55}
+.explain strong{color:var(--ink)}
+.evidence{margin-top:24px}
+.ids{display:grid;margin-bottom:18px;gap:13px;min-width:0}
+.id-line{gap:9px}
+.id-line code,.network code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;min-width:0}
+.ids dt,.network dt,.detail-line dt{color:var(--sub);font-size:13px;margin-bottom:3px}
+.copy{display:flex;gap:5px;align-items:center;justify-content:center;flex-shrink:0;font:600 13px/1.2 var(--sans);border:1px solid #cbcec3;border-radius:6px;min-height:32px;min-width:63px;padding:5px 9px}
+.copy:hover{background:#ecebe2}
+.network{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:19px}
+.network>div{min-width:0}
+#events{padding:0 0 18px 27px;max-height:300px;overflow:auto;line-height:1.55;color:var(--sub);font:13px/1.5 var(--mono)}
+#events li{padding:5px 0 5px 5px;overflow-wrap:anywhere}
+#events li::marker{color:#a85717}
+.notice{max-width:87ch;color:var(--sub);font-size:13px;line-height:1.6;margin:26px 0 46px}
+.notice strong{color:var(--ink)}
+dialog{background:var(--paper);color:var(--ink);width:min(540px,94vw);max-height:88dvh;border:0;border-radius:16px;padding:26px 29px;box-shadow:0 24px 70px #0003}
+dialog::backdrop{background:rgba(15,24,17,.54)}
+.close-line{gap:16px;margin-bottom:18px}
+.close-line h2{overflow-wrap:anywhere}
+.close{border-radius:100%;background:#e8e8df;height:34px;width:34px;font-size:23px;line-height:1;flex-shrink:0}
+.close:hover{background:#dcded4}
+dialog .explain:last-child{margin-bottom:0}
+dialog h3{margin:18px 0 6px}
+.detail-line{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:14px;margin:16px 0}
+.detail-line dd{font:16px var(--mono);overflow-wrap:anywhere}
+@media(min-width:881px){
+ .banner{min-height:260px}
+ .diagram{padding-bottom:6px}
+ .left{padding-top:4px}
+}
+@media(max-width:880px){
+ .recovery{grid-template-columns:1fr;gap:15px}
+ .banner{padding:25px;grid-template-columns:43fr 57fr;gap:8px}
+ .labels strong{font-size:15px}
+ .labels small{font-size:12px}
+ main{grid-template-columns:minmax(0,1fr)}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+ .left{min-width:0}
+}
+@media(max-width:680px){
+ header{height:75px}
+ .brand{font-size:20px;gap:7px}
+ .brand svg{width:32px;height:32px}
+ .head-nav{gap:9px}
+ .head-nav .link{font-size:13px}
+ .state{display:none}
+ .banner{grid-template-columns:1fr;padding:23px 20px;gap:5px}
+ .banner .description{font-size:14px}
+ .progress{margin-top:15px;max-width:100%}
+ .status-label{font-size:12px}
+ .diagram{max-width:390px;width:100%;justify-self:center}
+ main{margin-top:26px;gap:22px}
+ aside{grid-template-columns:1fr;gap:20px}
+ .network{grid-template-columns:minmax(0,1fr)}
+ th,td{font-size:13px;padding-left:4px}
+ th{font-size:12px;padding-left:4px}
+ td:first-child,th:first-child{width:28%}
+ th:nth-child(2){width:16%}
+ th:nth-child(3){width:31%}
+ .amount{font-size:14px}
+ .bar,.miner svg,.claim.paid::before{display:none}
+ .claim{font-size:12px;gap:0}
+ .claim svg{width:11px}
+ h2{font-size:21px}
+ .section-title{margin-bottom:12px}
+ .section-title small{font-size:13px}
+ .copy{min-height:36px}
+ dialog{padding:20px}
+}
+@media(max-width:390px){
+ .recovery dt{font-size:12px}
+ .wrap{padding-inline:13px}
+ .brand{font-size:18px}
+ .head-nav .link svg{display:none}
+ .banner{padding:20px 14px}
+ .amount{font-size:12px}
+ .claim{font-size:11px}
+ .labels strong{font-size:13px}
+ .labels small{font-size:11px}
+ .detail-line dd{font-size:13px}
+ th:nth-child(2){width:17%}
+ .network code,.id-line code{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M3 27 20 17 37 27 20 37Z" fill="#222b24"/>
+      <path d="M3 20 20 10 37 20 20 30Z" fill="#f8f7f2" stroke="#222b24" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M3 13 20 3 37 13 20 23Z" fill="#fa9840" stroke="#222b24" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="m15 13 5-3 5 3-5 3Z" fill="#222b24"/>
+    </svg>
+    StratArkade V2
+  </div>
+  <div class="head-nav">
+    <span class="state" id="source"></span>
+    <button class="link" id="guideBtn">How payouts work <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 15V9m0-4v2"/></svg></button>
+  </div>
+</header>
+<div id="warning" role="status" class="warning" hidden></div>
+<div class="banner">
+  <div class="left">
+    <h1 id="headline" aria-live="polite">Starting the pool</h1>
+    <p id="detail" class="description"></p>
+    <div id="progress" class="progress" aria-hidden="true"></div>
+    <div id="stage" class="status-label">Bitcoin regtest</div>
+  </div>
+  <figure class="diagram" aria-label="Credited shares determine a single Bitcoin coinbase payout, which funds individual Arkade claims.">
+    <svg viewBox="0 0 570 159" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#405047"/></pattern>
+        <g id="share">
+          <path d="m-40 0 40-20 40 20v9L0 29-40 9Z" fill="#1b231f" stroke="#a9b5aa" stroke-width="1.4"/>
+          <path d="m-40 0 40 20L40 0M0 20v9" stroke="#a9b5aa" stroke-width="1.4"/>
+          <path d="m-25 1 11 5m-4-9 12 6m-4-9 12 6" stroke="#f5943e" stroke-width="2"/>
+          <path d="m8 7 11-5" stroke="#95a498" stroke-width="2"/>
+        </g>
+        <g id="claim">
+          <path d="M-25 0 0-13 25 0v7L0 20-25 7Z" stroke="#ffa652" stroke-width="1.5" fill="#2f2c20"/>
+          <path d="M-25 0 0 13 25 0M0 13v7" stroke="#ffa652" stroke-width="1.5"/>
+          <path d="m-9 0 6 3L8-3" stroke="#ffd19e" stroke-width="2.6"/>
+        </g>
+      </defs>
+      <rect x="14" y="6" width="540" height="139" fill="url(#grid)" opacity=".68"/>
+      <g stroke="#88998d" stroke-width="1.5">
+        <path d="M133 79h84" stroke-dasharray="4 5"/>
+        <path d="m209 73 8 6-8 6"/>
+        <path d="M350 79h42q11 0 11-11V47q0-12 12-12h25M350 79h98m-56 0q11 0 11 11v20q0 12 12 12h25"/>
+        <circle cx="403" cy="79" r="4" fill="#f89743" stroke="#1b231f"/>
+      </g>
+      <use href="#share" x="95" y="98"/><use href="#share" x="95" y="76"/><use href="#share" x="95" y="54"/>
+      <g stroke="#ffac62" stroke-width="1.8">
+        <path d="M233 50 285 23 337 50v57l-52 27-52-27Z" fill="#59371f"/>
+        <path d="M233 50 285 23 337 50l-52 27Z" fill="#f89743"/>
+        <path d="M233 50 285 77v57l-52-27Z" fill="#332c21"/>
+        <path d="M241 70l34 18m-34-9 34 18m-34-9 34 18m-34-9 34 18" opacity=".55"/>
+        <path d="M299 88 318 78q10-4 9 4 0 6-7 10 10-4 9 3 0 7-11 13l-19 10m7-33v28m5-31v-6m7 3v-6m-7 39v6m7-10v6m-12-14 14-8" stroke="#ffca91" stroke-width="3"/>
+      </g>
+      <path d="m257 50 28-14 28 14-28 14Z" stroke="#a75522" stroke-width="1.5"/>
+      <use href="#claim" x="475" y="33"/><use href="#claim" x="475" y="76"/><use href="#claim" x="475" y="119"/>
+    </svg>
+    <figcaption class="labels">
+      <div><strong id="shares">—</strong><small id="shareLabel">Pool shares</small></div>
+      <div><strong id="block">—</strong><small>Coinbase block</small></div>
+      <div><strong id="claimed">—</strong><small>Miner claims</small></div>
+    </figcaption>
+  </figure>
+</div>
+<section class="recovery" id="recovery" aria-labelledby="outcome" hidden>
+  <div>
+    <h2 id="outcome"></h2>
+    <p id="recoveryStory"></p>
+  </div>
+  <div>
+    <dl>
+      <div><dt>Submitted</dt><dd id="submitted"></dd></div>
+      <div><dt>Pool accepted</dt><dd id="poolAccepted"></dd></div>
+      <div><dt>Arkade credited</dt><dd id="credited"></dd></div>
+    </dl>
+    <p id="accountingCost"></p>
+  </div>
+</section>
+<main>
+  <section>
+    <div class="section-title"><h2>Miner payouts</h2><small id="minersCount"></small></div>
+    <table aria-label="Miner payouts in satoshis">
+      <thead><tr><th>Miner</th><th>Shares</th><th>Payout (sats)</th><th>Claim</th></tr></thead>
+      <tbody id="ledger"></tbody>
+      <tfoot id="sums"></tfoot>
+    </table>
+    <p id="hint" class="hint"></p>
+    <div class="evidence">
+      <details class="fold" id="recoveryProof" hidden>
+        <summary>Dropped share evidence<small id="jobSlot"></small></summary>
+        <dl id="proofIds" class="ids"></dl>
+        <p class="explain">The accounting transaction records the work offchain. The miner’s claim spends from the reward after boarding. The Bitcoin withdrawal is a separate transaction.</p>
+      </details>
+      <details class="fold" id="commitments">
+        <summary>Transaction records<small id="shortRoot"></small></summary>
+        <dl id="records" class="ids"></dl>
+        <p class="explain" id="maturity"></p>
+      </details>
+      <details class="fold">
+        <summary>Pool connections<small id="version"></small></summary>
+        <dl class="network"><div><dt>Stratum V2 pool</dt><dd><code id="pool"></code></dd></div><div><dt>SV1 translator</dt><dd><code id="translator"></code></dd></div></dl>
+        <p class="explain">Each local miner has its own translator to one Stratum V2 pool. Each checks the shared contract and amount before hashing. The runner closes these temporary endpoints after finding a block.</p>
+      </details>
+      <details class="fold">
+        <summary>Run log<small id="nEvents"></small></summary>
+        <ol id="events"></ol>
+      </details>
+    </div>
+  </section>
+  <aside>
+    <section>
+      <div class="section-title"><h2>Reward split</h2><small>In sats</small></div>
+      <dl class="money">
+        <div class="rowline"><dt>Block reward</dt><dd id="gross">—</dd></div>
+        <div class="rowline"><dt>Boarding fee</dt><dd id="fee">—</dd></div>
+        <div class="rowline total"><dt>For miners</dt><dd id="net">—</dd></div>
+      </dl>
+      <p class="hint" id="reconcile"></p>
+    </section>
+    <section>
+      <div class="section-title"><h2>Verification</h2><small id="nChecks"></small></div>
+      <ul class="checks" id="checks"></ul>
+    </section>
+  </aside>
+</main>
+<footer class="notice">
+  <strong>Local regtest only.</strong> <span id="trust">The pool can omit work from its published log. Miners can verify the split against the shares they see.</span> The operator and delegate can each stall payment and together can redirect unpaid funds. Emergency recovery requires all original miners.
+</footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="close-line"><h2 id="guideTitle">How payouts work</h2><button class="close" aria-label="Close guide">×</button></div>
+  <h3>One pool, one shared output</h3>
+  <p class="explain">Workers connect to a central pool through the Stratum V2 reference translator. They need no peer network. The reference pool’s <code>solo</code> identity can send the full reward to a shared contract, so individual contributions still earn pooled payouts.</p>
+  <div id="recoveryGuide" hidden>
+    <h3>Recover a dropped share</h3>
+    <p class="explain">The lab modifies the reference pool to ignore one specific submission before acknowledging it. The accounting contract binds each job slot to a miner and a block header prefix before scoring. The miner can submit the work directly to Arkade. The contract checks the proof of work and allows each slot to earn credit only once.</p>
+    <p class="explain">Only the Arkade operator signs the accounting update. This single operator can refuse submissions or sign conflicting histories. Miners need the job data and signed updates to verify the ledger.</p>
+  </div>
+  <h3>Score the preceding window</h3>
+  <p class="explain">The demo counts credited shares in the preceding window and deducts the boarding fee from the reward. A miner’s fraction of the remaining sats matches their fraction of shares, with whole-satoshi rounding. Miners check the proposed reward output against that split before hashing.</p>
+  <h3>Wait for maturity</h3>
+  <p class="explain">Bitcoin first allows a coinbase spend 100 blocks after its block. The Arkade operator and delegate can then board the reward into a shared virtual output.</p>
+  <h3>Redeem each share of the reward</h3>
+  <p class="explain">Each miner signs a payout authorization. A claim proves membership in the tree of unpaid balances, pays that miner and removes their entry from the next tree. Claim authorizations and submissions run automatically in this lab.</p>
+  <h3>What still requires trust</h3>
+  <p class="explain">The pool controls which shares it publishes. The operator and delegate can stall a claim or collude to redirect funds. The delayed rescue path needs every original miner, including those already paid.</p>
+</dialog>
+<dialog id="minerPanel" aria-labelledby="minerTitle">
+  <div class="close-line"><h2 id="minerTitle"></h2><button class="close" aria-label="Close miner">×</button></div>
+  <dl class="detail-line">
+    <div><dt>Shares</dt><dd id="personalShares"></dd></div>
+    <div><dt>Weight</dt><dd id="personalWeight"></dd></div>
+    <div><dt>Net sats</dt><dd id="personalNet"></dd></div>
+  </dl>
+  <p class="explain" id="formula"></p>
+  <dl id="minerIds" class="ids"></dl>
+  <p class="hint" id="claimNote"></p>
+</dialog>
+<script id="initial" type="application/json">__STATE__</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const set=(id,x)=>{const el=byId(id);if(el.textContent!==String(x)) el.textContent=x};
+const esc=x=>String(x??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const valid=x=>Number.isSafeInteger(x)&&x>=0;
+const fmt=x=>valid(x)?x.toLocaleString('en-US'):'—';
+const pct=(x,y)=>y?(100*x/y).toLocaleString('en-US',{maximumFractionDigits:2})+'%':'—';
+const sum=(list,field)=>list.reduce((v,r)=>v+(valid(r[field])?r[field]:0),0);
+const short=x=>x?String(x).slice(0,7)+'…'+String(x).slice(-6):'';
+const labels={starting:'Starting the pool',mining:'Counting shares',committed:'Payouts committed',maturing:'Maturing the reward',boarding:'Boarding the reward',claiming:'Paying miners',complete:'Run complete',error:'Run stopped'};
+const phases=Object.keys(labels).slice(0,-1);
+const local=location.protocol==='file:';
+const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+const cube='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><path d="M2 5.8 10 1.6l8 4.2L10 10Z" fill="#ffc48c"/><path d="M2 5.8v8.4l8 4.2 8-4.2V5.8M10 10v8.4"/></svg>';
+let state={}, net, total, selectedKey=null, lastData='';
+const idField=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd class="id-line">'+(value?'<code>'+esc(value)+'</code><button class="copy" aria-label="Copy '+esc(label)+'">Copy</button>':'<small>Pending</small>')+'</dd></div>';
+const originalTrust=byId('trust').textContent;
+function renderRecovery(d,rows){
+  for(const id of ['recovery','recoveryProof','recoveryGuide'])byId(id).hidden=!d;
+  set('shareLabel',d?'Credited shares':'Pool shares');
+  set('trust',d?'Direct submission still depends on one Arkade operator to accept work and maintain a consistent ledger.':originalTrust);
+  if(!d)return;
+  const miner=d.miner||'The miner', row=rows.find(r=>r.name===d.miner);
+  const dropped=d.shareHash||d.recovered;
+  const accepted=d.poolShares, extra=d.extraBitcoinTxs;
+  const amount=valid(row?.amount)?row.amount:d.amount;
+  const paid=d.recovered&&row?.claim&&valid(amount);
+  set('outcome',paid?miner+' received '+fmt(amount)+' sats':d.recovered?'Dropped share recovered':dropped?'Pool ignored a share':'Testing direct submission');
+  const drop='The modified pool deliberately ignored one share before acknowledgment. ';
+  set('recoveryStory',d.recovered?drop+miner+' submitted the work directly to Arkade. The operator verified it and signed the ledger update without a pool signature.':dropped?drop+'Waiting for Arkade to credit the work.':'The pool will ignore one valid share so the miner can submit it directly to Arkade.');
+  set('submitted',fmt(d.submitted??(dropped&&valid(accepted)?accepted+1:null)));
+  set('poolAccepted',fmt(accepted));
+  set('credited',fmt(d.credits));
+  set('accountingCost',valid(extra)?fmt(extra)+' extra Bitcoin transaction'+(extra===1?'':'s')+' for share accounting':'');
+  byId('accountingCost').classList.toggle('bad',valid(extra)&&extra>0);
+  set('jobSlot',valid(d.slot)?'Job slot '+fmt(d.slot):'');
+  byId('proofIds').innerHTML=idField('Ignored share hash',d.shareHash)+idField('Arkade accounting transaction ID',d.ledgerTx)+idField(miner+' claim transaction ID',row?.claim);
+}
+function minerDetails(i) {
+  const r=state.rows[i];
+  if(!r)return;
+  selectedKey=r.key;
+  set('minerTitle',r.name);
+  set('personalShares',fmt(r.shares));
+  set('personalWeight',pct(r.shares,total));
+  set('personalNet',fmt(r.amount));
+  set('formula',valid(net)&&total&&valid(r.amount)?'The miner receives '+fmt(r.amount)+' of the '+fmt(net)+' available sats for '+fmt(r.shares)+' of '+fmt(total)+' shares. The largest fractional remainders receive the leftover sats.':'Payouts appear after the scoring window closes and the reward is known.');
+  byId('minerIds').innerHTML=idField('Miner public key',r.key)+idField('Claim transaction ID',r.claim);
+  set('claimNote',r.claim?'This claim paid an Arkade virtual output. Withdrawing on Bitcoin is a separate step.':'The transaction ID appears here when the miner redeems.');
+}
+function render(s) {
+  state=s;
+  const rows=s.rows??[], checks=s.checks??[], events=s.events??[];
+  state.rows=rows;
+  total=sum(rows,'shares');
+  net=valid(s.reward)&&valid(s.fee)&&s.reward>=s.fee?s.reward-s.fee:null;
+  const phase=s.phase??'starting', end=phase==='complete'||phase==='error';
+  byId('source').dataset.mode=(local||end)?'saved':'live';
+  set('source',local?'Saved run':end?'Final state':'Live run');
+  const current=phases.indexOf(phase);
+  set('headline',labels[phase]??'Pool status');
+  set('detail',s.detail||'Waiting for the local reference pool and translator.');
+  byId('progress').innerHTML=phases.slice(0,-1).map((_,i)=>'<span class="'+(i<current?'done':i===current?'active':'')+'"></span>').join('');
+  byId('progress').hidden=phase==='error';
+  const elapsed=valid(s.height)&&valid(s.tip)?Math.max(0,s.tip-s.height):null;
+  const maturity=elapsed===null?'':' · '+fmt(Math.min(elapsed,100))+' / 100 blocks';
+  set('stage','Bitcoin regtest'+(phase==='maturing'?maturity:valid(s.tip)?' · Tip '+fmt(s.tip):''));
+  const paid=rows.filter(r=>r.claim).length;
+  renderRecovery(s.direct,rows);
+  set('shares',s.direct?fmt(s.direct.credits):rows.length?fmt(total):'—');
+  set('block',valid(s.height)?'#'+fmt(s.height):'—');
+  set('claimed',rows.length?fmt(paid)+' / '+fmt(rows.length):'—');
+  set('minersCount',rows.length?fmt(rows.length)+(rows.length===1?' miner':' miners'):'');
+  const rowKey=JSON.stringify(rows);
+  if(lastData!==rowKey) {
+    lastData=rowKey;
+    const focus=document.activeElement?.closest('#ledger [data-index]')?.dataset.index;
+    byId('ledger').innerHTML=rows.length?rows.map((r,i)=>{
+      const portion=total?100*r.shares/total:0;
+      return '<tr data-index="'+i+'"><td><button class="miner" aria-label="Inspect '+esc(r.name)+'">'+cube+'<span>'+esc(r.name)+'</span></button></td>'+
+        '<td><div class="share-line" title="'+pct(r.shares,total)+'"><span class="bar"><i style="width:'+portion+'%"></i></span>'+fmt(r.shares)+'</div></td>'+
+        '<td class="amount">'+fmt(r.amount)+'</td><td><span class="claim '+(r.claim?'paid':'')+'">'+(r.claim?'Paid':'Pending')+chev+'</span></td></tr>';
+    }).join(''):'<tr><td class="empty" colspan="4">Miner shares will appear as the pool accepts work.</td></tr>';
+    if(focus!=null)byId('ledger').querySelector('[data-index="'+focus+'"] button')?.focus({preventScroll:true});
+  }
+  const allocated=rows.length&&rows.every(r=>valid(r.amount))?sum(rows,'amount'):null;
+  byId('sums').innerHTML=rows.length?'<tr><td>Total</td><td>'+fmt(total)+'</td><td class="amount">'+fmt(allocated)+'</td><td>'+paid+' / '+rows.length+'</td></tr>':'';
+  set('hint',rows.length?'Select a miner to inspect their share of the reward, public key and claim.':'');
+  if(byId('minerPanel').open)minerDetails(rows.findIndex(r=>r.key===selectedKey));
+  set('gross',fmt(s.reward));
+  set('fee',valid(s.fee)?'−'+fmt(s.fee):'—');
+  set('net',fmt(net));
+  const settled=valid(net)&&valid(allocated);
+  byId('reconcile').classList.toggle('bad',settled&&allocated!==net);
+  set('reconcile',settled?(allocated===net?'The payouts account for every sat after the fee.':'The recorded payouts differ from the net reward by '+fmt(Math.abs(allocated-net))+' sats.'):'Credited shares determine each miner’s fraction of the net reward.');
+  set('nChecks',checks.length?checks.filter(c=>c.pass).length+' / '+checks.length+' passed':'');
+  byId('checks').innerHTML=checks.length?checks.map(c=>'<li class="'+(c.pass?'':'bad')+'"><span class="mark" aria-label="'+(c.pass?'Passed':'Failed')+'">'+(c.pass?'✓':'×')+'</span>'+esc(c.name)+'</li>').join(''):'<li><small>Checks will appear as the run progresses.</small></li>';
+  set('shortRoot',short(s.root));
+  byId('records').innerHTML=idField('Initial payout root',s.root)+idField('Coinbase transaction ID',s.coinbase)+idField('Arkade batch transaction ID',s.batch)+idField((s.withdrawnBy?s.withdrawnBy+' ':'')+'Bitcoin withdrawal ID',s.withdrawal);
+  set('maturity',valid(s.height)?'Coinbase mined at block '+fmt(s.height)+'. Bitcoin allows the first spend at block '+fmt(s.height+100)+'.'+(valid(s.batchHeight)?' The batch confirmed at block '+fmt(s.batchHeight)+'.':''):'A reward mined at height H can first be spent in block H + 100.');
+  set('version',s.version?'SRI '+s.version:'');
+  set('pool',s.pool||'Pending');
+  set('translator',s.translator||'Pending');
+  set('nEvents',events.length?fmt(events.length)+(events.length===1?' event':' events'):'');
+  byId('events').innerHTML=events.length?events.map(e=>'<li>'+esc(e)+'</li>').join(''):'<li>Waiting for the first event.</li>';
+}
+byId('ledger').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-index]');
+  if(tr){minerDetails(Number(tr.dataset.index));byId('minerPanel').showModal()}
+});
+byId('guideBtn').onclick=()=>byId('guide').showModal();
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');
+  if(!b)return;
+  const code=b.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    b.textContent='Copied';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(code);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    b.textContent=document.execCommand('copy')?'Copied':'Selected';
+  }
+  setTimeout(()=>b.textContent='Copy',1700);
+});
+function poll() {
+  if(!local&&!['complete','error'].includes(state.phase))setTimeout(refresh,2000);
+}
+async function refresh(){
+  try{
+    const res=await fetch('/state.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!res.ok)throw Error('Missing run state');
+    const data=await res.json();
+    if(JSON.stringify(data)!==JSON.stringify(state)||!byId('warning').hidden)render(data);
+    byId('warning').hidden=true;
+  }catch{
+    byId('source').dataset.mode='stale';
+    set('source','Reconnecting');
+    set('warning','The local runner is unreachable. Showing the last known state while reconnecting.');
+    byId('warning').hidden=false;
+  }
+  poll();
+}
+try{render(JSON.parse(byId('initial').textContent))}
+catch{render({phase:'starting',detail:local?'Open the report generated by the local runner to see this run.':'Connecting to the local pool runner.'})}
+poll();
+</script>
+</body>
+</html>

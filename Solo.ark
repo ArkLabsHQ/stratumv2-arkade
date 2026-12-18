@@ -1,0 +1,28 @@
+pragma arkade ^0.2.0;
+
+contract Solo(pubkey owner, bytes32 destination, int sats) {
+  function board() {
+    require(tx.proof.field("type") == "register");
+    require(tx.proof.field("onchain_output_indexes") == "[]");
+    require(tx.version == 2);
+    require(tx.numInputs == 2);
+    require(this.activeInputIndex == 1);
+    require(tx.input.current.value == sats + 2000);
+    require(tx.numOutputs == 2);
+    let pay0 = tx.outputs[0].script;
+    require(pay0.version == 1);
+    require(pay0.program == destination);
+    require(tx.outputs[0].value == sats);
+    require(tx.outputs[1].script.version == -1);
+    require(tx.outputs[1].value == 0);
+  }
+
+  function board(signature minerSig, signature op) tapscript {
+    require(checkMultisig([owner, tweak(operator, board)], [minerSig, op]));
+  }
+
+  function exit(signature minerSig) tapscript {
+    require(older(blocks(120)));
+    require(checkSig(minerSig, owner));
+  }
+}

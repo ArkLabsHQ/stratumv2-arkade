@@ -1,0 +1,58 @@
+pragma arkade ^0.2.0;
+
+contract Claims(pubkey rescue, pubkey delegate, bytes32 epoch, bytes32 emptyRoot) {
+  function claim(int index, pubkey miner, int amount, bytes proof, signature consent) {
+    require(tx.numInputs == 1);
+    require(this.activeInputIndex == 0);
+    require(index >= 0 && index < 65536);
+    require(size(miner) == 32);
+    require(size(proof) == 512);
+    require(amount >= 330 && amount <= tx.input.current.value);
+    let pay = tx.outputs[0].script;
+    require(pay.version == 1 && size(pay.program) == 32);
+    let vault = tx.input.current.script;
+    require(pay != vault);
+    require(tx.outputs[0].value == amount);
+    bytes32 before = sha256(0x01 + miner + int2bytes(amount, 8));
+    let msg = sha256("SV2/Arkade/claim/v1" + epoch + int2bytes(index, 4) + before + pay.program);
+    require(checkSigFromStack(consent, miner, msg));
+    bytes32 afterRoot = 0x0000000000000000000000000000000000000000000000000000000000000000;
+    for (i) in 0..16 {
+      let neighbor = substr(proof, i * 32, 32);
+      if ((index >> i) % 2 == 0) {
+        before = sha256(0x02 + before + neighbor);
+        afterRoot = sha256(0x02 + afterRoot + neighbor);
+      } else {
+        before = sha256(0x02 + neighbor + before);
+        afterRoot = sha256(0x02 + neighbor + afterRoot);
+      }
+    }
+    require(tx.inputs[0].packet(113) == before);
+    require(tx.packet(113) == afterRoot);
+    int change = tx.input.current.value - amount;
+    if (change == 0) {
+      require(afterRoot == emptyRoot);
+      require(tx.numOutputs == 3);
+    } else {
+      require(afterRoot != emptyRoot);
+      require(change >= 330);
+      require(tx.numOutputs == 4);
+      require(tx.outputs[1].script == vault);
+      require(tx.outputs[1].value == change);
+    }
+    require(tx.outputs[tx.numOutputs - 2].script.version == -1);
+    require(tx.outputs[tx.numOutputs - 2].value == 0);
+    let anchor = tx.outputs[tx.numOutputs - 1].script;
+    require(anchor.version == 1 && anchor.program == 0x4e73);
+    require(tx.outputs[tx.numOutputs - 1].value == 0);
+  }
+
+  function claim(signature approval, signature op) tapscript {
+    require(checkMultisig([delegate, tweak(operator, claim)], [approval, op]));
+  }
+
+  function exit(signature all) tapscript {
+    require(older(blocks(5)));
+    require(checkSig(all, rescue));
+  }
+}

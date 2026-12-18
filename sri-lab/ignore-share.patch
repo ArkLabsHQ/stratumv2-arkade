@@ -1,0 +1,16 @@
+--- a/pool-apps/pool/src/lib/channel_manager/mining_message_handler.rs
++++ b/pool-apps/pool/src/lib/channel_manager/mining_message_handler.rs
+@@ -963,6 +963,13 @@
+         info!("Received SubmitSharesExtended: {msg}");
+         let downstream_id =
+             client_id.expect("client_id must be present for downstream_id extraction");
++        let extranonce: &[u8] = msg.extranonce.as_ref();
++        if std::env::var("SRI_IGNORE_EXTRANONCE")
++            .is_ok_and(|s| s.len() == 32 && s == hex::encode(extranonce))
++        {
++            warn!("SRI_LAB_IGNORED client_id={downstream_id} {msg}");
++            return Ok(());
++        }
+ 
+         // Extract user_identity from TLV fields if the extension is negotiated. A value that is
+         // not a valid UserIdentity is a malformed message, and disconnects the client like one.

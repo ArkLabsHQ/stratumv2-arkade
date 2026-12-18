@@ -1,0 +1,99 @@
+{
+  "phase": "complete",
+  "detail": "All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest.",
+  "version": "499b92f4",
+  "pool": "127.0.0.1:62320",
+  "translator": "127.0.0.1:50062, 127.0.0.1:59150, 127.0.0.1:65507",
+  "height": 301,
+  "tip": 412,
+  "reward": 1250000000,
+  "fee": 2000,
+  "root": "267f299ab1dae0f75e74dd095fd1a62c956b3ffd2f6954c037c1471657944d74",
+  "coinbase": "6f3840faee66f75b04eb6181d6db48f2c75243ac813c54b310c4333e5856b3c6",
+  "batch": "1462661333d6f7389e14bea1713e41883bc73a9b1f4f1c9bb6401dfe710d2555",
+  "events": [
+    "Preparing Bitcoin Core and the pinned Stratum reference applications.",
+    "Starting the isolated Bitcoin Core and Arkade operator.",
+    "Funding the regtest operator and synchronizing the indexer.",
+    "SRI pool connected to Bitcoin Core over IPC.",
+    "Three miners received the shared opening contract.",
+    "Pool accepted share 1 of 6 from Rig 01.",
+    "Pool accepted share 2 of 6 from Rig 02.",
+    "Pool accepted share 3 of 6 from Rig 03.",
+    "Pool accepted share 4 of 6 from Rig 01.",
+    "Pool accepted share 5 of 6 from Rig 02.",
+    "Pool accepted share 6 of 6 from Rig 01.",
+    "Signed share window closed. Reopening channels for the payout contract.",
+    "All three workers verified the exact payout. Four altered fixtures failed.",
+    "SRI submitted the winning block. Core confirmed the shared coinbase.",
+    "25 blocks mined since the reward.",
+    "50 blocks mined since the reward.",
+    "75 blocks mined since the reward.",
+    "99 blocks mined since the reward.",
+    "100 blocks mined since the reward.",
+    "Coinbase mature. Boarding one contract VTXO.",
+    "The signed batch created one claim balance.",
+    "Rig 03 received 208,333,000 sats in a miner-owned VTXO.",
+    "Rig 01 received 624,999,000 sats in a miner-owned VTXO.",
+    "Rig 02 received 416,666,000 sats in a miner-owned VTXO.",
+    "Testing an independent Bitcoin withdrawal with the operator stopped.",
+    "Bitcoin Core confirmed the withdrawal by Rig 01.",
+    "All three miners claimed their payouts. Rig 01 also withdrew on Bitcoin regtest."
+  ],
+  "checks": [
+    {
+      "name": "Receipt and payout checks",
+      "pass": true
+    },
+    {
+      "name": "Winning header and coinbase",
+      "pass": true
+    },
+    {
+      "name": "Coinbase maturity",
+      "pass": true
+    },
+    {
+      "name": "Signed batch and payout root",
+      "pass": true
+    },
+    {
+      "name": "Replay and diversion refused",
+      "pass": true
+    },
+    {
+      "name": "Independent withdrawal",
+      "pass": true
+    },
+    {
+      "name": "Independent transcript replay",
+      "pass": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "Rig 01",
+      "key": "4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67",
+      "shares": 3,
+      "amount": 624999000,
+      "claim": "55147c0d2674a57172fb9b298f75ea368915ac8982ee4fea822bab07235948b8"
+    },
+    {
+      "name": "Rig 02",
+      "key": "b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273",
+      "shares": 2,
+      "amount": 416666000,
+      "claim": "f1d8447662fad91250b9d39dbcdd22d634504925a3aa28d628cdf548c5c80ae6"
+    },
+    {
+      "name": "Rig 03",
+      "key": "6ee876caf98cc7d6c0d236d5c77d5bf0c59998e8ec29245a5a139097abeccef0",
+      "shares": 1,
+      "amount": 208333000,
+      "claim": "b10dea3c9a43c87e3d66b7a6567e2e276d4bb6243cb2ba416483d0c4936c8c74"
+    }
+  ],
+  "batchHeight": 402,
+  "withdrawnBy": "Rig 01",
+  "withdrawal": "82dd6956d3552f0ce35015071a2ec9487d0a0f067906b308e105d7eb63253e10"
+}

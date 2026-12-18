@@ -1,0 +1,36 @@
+pragma arkade ^0.2.0;
+
+contract Guarded(
+  pubkey alice, pubkey bob, pubkey delegate,
+  bytes32 aliceProgram, bytes32 bobProgram,
+  int aliceSats, int bobSats
+) {
+  function board() {
+    require(tx.proof.field("type") == "register");
+    require(tx.proof.field("onchain_output_indexes") == "[]");
+    require(tx.version == 2);
+    require(tx.numInputs == 2);
+    require(this.activeInputIndex == 1);
+    require(tx.input.current.value == aliceSats + bobSats + 2000);
+    require(tx.numOutputs == 3);
+    let pay0 = tx.outputs[0].script;
+    require(pay0.version == 1);
+    require(pay0.program == aliceProgram);
+    require(tx.outputs[0].value == aliceSats);
+    let pay1 = tx.outputs[1].script;
+    require(pay1.version == 1);
+    require(pay1.program == bobProgram);
+    require(tx.outputs[1].value == bobSats);
+    require(tx.outputs[2].script.version == -1);
+    require(tx.outputs[2].value == 0);
+  }
+
+  function board(signature approval, signature op) tapscript {
+    require(checkMultisig([delegate, tweak(operator, board)], [approval, op]));
+  }
+
+  function exit(signature a, signature b) tapscript {
+    require(older(blocks(180)));
+    require(checkMultisig([alice, bob], [a, b]));
+  }
+}

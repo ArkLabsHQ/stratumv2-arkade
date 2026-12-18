@@ -1,0 +1,124 @@
+{
+  "phase": "complete",
+  "detail": "All three miners claimed their payouts. Rig 03 also withdrew on Bitcoin regtest.",
+  "version": "499b92f4",
+  "pool": "127.0.0.1:58713",
+  "translator": "127.0.0.1:50128, 127.0.0.1:50131, 127.0.0.1:50135",
+  "height": 301,
+  "tip": 412,
+  "reward": 1250000000,
+  "fee": 2000,
+  "root": "267f299ab1dae0f75e74dd095fd1a62c956b3ffd2f6954c037c1471657944d74",
+  "coinbase": "75aa9379b864fc9eca8c54a9ea79b617cc699c6d3fc13ec508575d52bf912a01",
+  "batch": "dde4907ff4f18adc509380e7138910291dc043c564e9eb8b423a1af07638bcdb",
+  "events": [
+    "SRI pool connected to Bitcoin Core over IPC.",
+    "Three miners received the shared opening contract.",
+    "Opened an offchain share ledger with 32 candidate jobs per rig.",
+    "Pool accepted Rig 01 share. Arkade recorded credit 1.",
+    "Pool accepted Rig 02 share. Arkade recorded credit 2.",
+    "Pool accepted Rig 01 share. Arkade recorded credit 3.",
+    "Pool accepted Rig 02 share. Arkade recorded credit 4.",
+    "Pool accepted Rig 01 share. Arkade recorded credit 5.",
+    "SRI deliberately ignored Rig 03\u2019s valid submission. No upstream acknowledgment.",
+    "SRI pool paused. Rig 03 is submitting directly to Arkade.",
+    "Rig 03 submitted the omitted work directly. Arkade credited it without a pool signature.",
+    "Accounting complete. Bitcoin tip and mempool sequence stayed unchanged.",
+    "Share window closed. Reopening channels for the payout contract.",
+    "All three workers verified the exact payout. Four altered fixtures failed.",
+    "SRI submitted the winning block. Core confirmed the shared coinbase.",
+    "25 blocks mined since the reward.",
+    "50 blocks mined since the reward.",
+    "75 blocks mined since the reward.",
+    "99 blocks mined since the reward.",
+    "100 blocks mined since the reward.",
+    "Coinbase mature. Boarding one contract VTXO.",
+    "The signed batch created one claim balance.",
+    "Rig 01 received 624,999,000 sats in a miner-owned VTXO.",
+    "Rig 03 received 208,333,000 sats in a miner-owned VTXO.",
+    "Rig 02 received 416,666,000 sats in a miner-owned VTXO.",
+    "Testing an independent Bitcoin withdrawal with the operator stopped.",
+    "Bitcoin Core confirmed the withdrawal by Rig 03.",
+    "All three miners claimed their payouts. Rig 03 also withdrew on Bitcoin regtest."
+  ],
+  "checks": [
+    {
+      "name": "Intentional pool omission",
+      "pass": true
+    },
+    {
+      "name": "Direct Arkade credit",
+      "pass": true
+    },
+    {
+      "name": "No Bitcoin accounting transactions",
+      "pass": true
+    },
+    {
+      "name": "Ledger and payout checks",
+      "pass": true
+    },
+    {
+      "name": "Winning header and coinbase",
+      "pass": true
+    },
+    {
+      "name": "Coinbase maturity",
+      "pass": true
+    },
+    {
+      "name": "Signed batch and payout root",
+      "pass": true
+    },
+    {
+      "name": "Replay and diversion refused",
+      "pass": true
+    },
+    {
+      "name": "Independent withdrawal",
+      "pass": true
+    },
+    {
+      "name": "Independent transcript replay",
+      "pass": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "Rig 01",
+      "key": "4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67",
+      "shares": 3,
+      "amount": 624999000,
+      "claim": "f2b10c97fbbed5adc10be0dcf19d91abed4cd417faf4b27acfdd837df5e68400"
+    },
+    {
+      "name": "Rig 02",
+      "key": "b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273",
+      "shares": 2,
+      "amount": 416666000,
+      "claim": "d05e0e4f586e9182a0bac1534077113947ea79936e8a611e7d13a347b65a449c"
+    },
+    {
+      "name": "Rig 03",
+      "key": "6ee876caf98cc7d6c0d236d5c77d5bf0c59998e8ec29245a5a139097abeccef0",
+      "shares": 1,
+      "amount": 208333000,
+      "claim": "a83857bacfbf6050fb30ecc6881b1ccb88c9e84418900fba128b1d2a7497db03"
+    }
+  ],
+  "direct": {
+    "miner": "Rig 03",
+    "slot": 2,
+    "poolShares": 5,
+    "credits": 6,
+    "submitted": 6,
+    "recovered": true,
+    "shareHash": "9e9818ae99520c7eeec2423ba65d36c1761da19941e2394862ebfdb13b4c4ae4",
+    "ledgerTx": "32e28d13be1d42176e0c5d7ec789be923183986450548888421f56dab91246e7",
+    "extraBitcoinTxs": 0,
+    "amount": 208333000
+  },
+  "batchHeight": 402,
+  "withdrawal": "748f2aff8a8f9a4b60547ea3ef973123c5b73a6df43f2547dea0bda5c52087fd",
+  "withdrawnBy": "Rig 03"
+}

@@ -1,0 +1,167 @@
+{
+  "formatVersion": 1,
+  "contractName": "Delegated",
+  "constructorInputs": [
+    {
+      "name": "alice",
+      "type": "pubkey"
+    },
+    {
+      "name": "bob",
+      "type": "pubkey"
+    },
+    {
+      "name": "aliceProgram",
+      "type": "bytes32"
+    },
+    {
+      "name": "bobProgram",
+      "type": "bytes32"
+    },
+    {
+      "name": "aliceSats",
+      "type": "int"
+    },
+    {
+      "name": "bobSats",
+      "type": "int"
+    }
+  ],
+  "functions": [
+    {
+      "name": "board",
+      "arkade": {
+        "inputs": [],
+        "asm": [
+          "<bobSats>",
+          "<aliceSats>",
+          "0x74797065",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x7265676973746572",
+          "OP_EQUALVERIFY",
+          "0x6f6e636861696e5f6f75747075745f696e6465786573",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x5b5d",
+          "OP_EQUALVERIFY",
+          "OP_INSPECTVERSION",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMINPUTS",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "OP_INSPECTINPUTVALUE",
+          "OP_OVER",
+          "OP_3",
+          "OP_PICK",
+          "OP_ADD",
+          "2000",
+          "OP_ADD",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMOUTPUTS",
+          "3",
+          "OP_NUMEQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "<aliceProgram>",
+          "OP_EQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTVALUE",
+          "OP_SWAP",
+          "OP_NUMEQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "<bobProgram>",
+          "OP_EQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTVALUE",
+          "OP_SWAP",
+          "OP_NUMEQUALVERIFY",
+          "2",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "OP_SWAP",
+          "OP_OVER",
+          "OP_NIP",
+          "OP_NIP",
+          "-1",
+          "OP_NUMEQUALVERIFY",
+          "2",
+          "OP_INSPECTOUTPUTVALUE",
+          "0",
+          "OP_NUMEQUAL"
+        ]
+      },
+      "leaves": [
+        {
+          "name": "board",
+          "witness": [
+            {
+              "name": "operatorSig",
+              "type": "signature",
+              "encoding": "schnorr-64",
+              "injected": true
+            }
+          ],
+          "asm": [
+            "<OPERATOR_KEY:board>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "exit",
+      "leaves": [
+        {
+          "name": "exit",
+          "witness": [
+            {
+              "name": "a",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            },
+            {
+              "name": "b",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            }
+          ],
+          "asm": [
+            "180",
+            "OP_CHECKSEQUENCEVERIFY",
+            "OP_DROP",
+            "<alice>",
+            "OP_CHECKSIGVERIFY",
+            "<bob>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    }
+  ],
+  "codeHash": "sha256:6bced1d6d3e449cb2b82c81382b4dd913da1263f8736e51495ce4091219e0f72",
+  "source": {
+    "entry": "Delegated.ark",
+    "files": {
+      "Delegated.ark": "pragma arkade ^0.2.0;\n\ncontract Delegated(\n  pubkey alice, pubkey bob,\n  bytes32 aliceProgram, bytes32 bobProgram,\n  int aliceSats, int bobSats\n) {\n  @allow(unsigned-spend-path, \"All destinations and values are fixed before mining\")\n  function board() {\n    require(tx.proof.field(\"type\") == \"register\");\n    require(tx.proof.field(\"onchain_output_indexes\") == \"[]\");\n    require(tx.version == 2);\n    require(tx.numInputs == 2);\n    require(this.activeInputIndex == 1);\n    require(tx.input.current.value == aliceSats + bobSats + 2000);\n    require(tx.numOutputs == 3);\n    let pay0 = tx.outputs[0].script;\n    require(pay0.version == 1);\n    require(pay0.program == aliceProgram);\n    require(tx.outputs[0].value == aliceSats);\n    let pay1 = tx.outputs[1].script;\n    require(pay1.version == 1);\n    require(pay1.program == bobProgram);\n    require(tx.outputs[1].value == bobSats);\n    require(tx.outputs[2].script.version == -1);\n    require(tx.outputs[2].value == 0);\n  }\n\n  function exit(signature a, signature b) tapscript {\n    require(older(blocks(180)));\n    require(checkMultisig([alice, bob], [a, b]));\n  }\n}\n"
+    }
+  },
+  "compiler": {
+    "name": "arkadec",
+    "version": "0.2.0",
+    "options": {
+      "optimize": true
+    }
+  },
+  "updatedAt": "2026-12-14T20:33:18.131805200+00:00",
+  "fingerprint": "sha256:82accf8c309bd63ca43000f29647df67abab6488a765209196c1dbd2b0bc7ba8"
+}

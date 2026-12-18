@@ -1,0 +1,29 @@
+pragma arkade ^0.2.0;
+
+contract ClaimBoard(pubkey rescue, pubkey delegate, int net, bytes32 vault, bytes32 root) {
+  function board() {
+    require(tx.proof.field("type") == "register");
+    require(tx.proof.field("onchain_output_indexes") == "[]");
+    require(tx.version == 2);
+    require(tx.numInputs == 2);
+    require(this.activeInputIndex == 1);
+    require(tx.input.current.value == net + 2000);
+    require(tx.numOutputs == 2);
+    let payout = tx.outputs[0].script;
+    require(payout.version == 1);
+    require(payout.program == vault);
+    require(tx.outputs[0].value == net);
+    require(tx.outputs[1].script.version == -1);
+    require(tx.outputs[1].value == 0);
+    require(tx.packet(113) == root);
+  }
+
+  function board(signature approval, signature op) tapscript {
+    require(checkMultisig([delegate, tweak(operator, board)], [approval, op]));
+  }
+
+  function exit(signature all) tapscript {
+    require(older(blocks(180)));
+    require(checkSig(all, rescue));
+  }
+}

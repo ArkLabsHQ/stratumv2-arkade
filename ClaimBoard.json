@@ -1,0 +1,154 @@
+{
+  "formatVersion": 1,
+  "contractName": "ClaimBoard",
+  "constructorInputs": [
+    {
+      "name": "rescue",
+      "type": "pubkey"
+    },
+    {
+      "name": "delegate",
+      "type": "pubkey"
+    },
+    {
+      "name": "net",
+      "type": "int"
+    },
+    {
+      "name": "vault",
+      "type": "bytes32"
+    },
+    {
+      "name": "root",
+      "type": "bytes32"
+    }
+  ],
+  "functions": [
+    {
+      "name": "board",
+      "arkade": {
+        "inputs": [],
+        "asm": [
+          "<net>",
+          "0x74797065",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x7265676973746572",
+          "OP_EQUALVERIFY",
+          "0x6f6e636861696e5f6f75747075745f696e6465786573",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x5b5d",
+          "OP_EQUALVERIFY",
+          "OP_INSPECTVERSION",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMINPUTS",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "OP_INSPECTINPUTVALUE",
+          "OP_OVER",
+          "2000",
+          "OP_ADD",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMOUTPUTS",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "<vault>",
+          "OP_EQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTVALUE",
+          "OP_SWAP",
+          "OP_NUMEQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "OP_SWAP",
+          "OP_OVER",
+          "OP_NIP",
+          "OP_NIP",
+          "-1",
+          "OP_NUMEQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTVALUE",
+          "0",
+          "OP_NUMEQUALVERIFY",
+          "113",
+          "OP_INSPECTPACKET",
+          "OP_VERIFY",
+          "<root>",
+          "OP_EQUAL"
+        ]
+      },
+      "leaves": [
+        {
+          "name": "board",
+          "witness": [
+            {
+              "name": "approval",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            },
+            {
+              "name": "op",
+              "type": "signature",
+              "encoding": "schnorr-64",
+              "injected": true
+            }
+          ],
+          "asm": [
+            "<delegate>",
+            "OP_CHECKSIGVERIFY",
+            "<OPERATOR_KEY:board>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "exit",
+      "leaves": [
+        {
+          "name": "exit",
+          "witness": [
+            {
+              "name": "all",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            }
+          ],
+          "asm": [
+            "180",
+            "OP_CHECKSEQUENCEVERIFY",
+            "OP_DROP",
+            "<rescue>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    }
+  ],
+  "codeHash": "sha256:ea40681a62be8cad287a70f49c0b5964aa1aa38daafe35f232cc40324fba3032",
+  "source": {
+    "entry": "ClaimBoard.ark",
+    "files": {
+      "ClaimBoard.ark": "pragma arkade ^0.2.0;\n\ncontract ClaimBoard(pubkey rescue, pubkey delegate, int net, bytes32 vault, bytes32 root) {\n  function board() {\n    require(tx.proof.field(\"type\") == \"register\");\n    require(tx.proof.field(\"onchain_output_indexes\") == \"[]\");\n    require(tx.version == 2);\n    require(tx.numInputs == 2);\n    require(this.activeInputIndex == 1);\n    require(tx.input.current.value == net + 2000);\n    require(tx.numOutputs == 2);\n    let payout = tx.outputs[0].script;\n    require(payout.version == 1);\n    require(payout.program == vault);\n    require(tx.outputs[0].value == net);\n    require(tx.outputs[1].script.version == -1);\n    require(tx.outputs[1].value == 0);\n    require(tx.packet(113) == root);\n  }\n\n  function board(signature approval, signature op) tapscript {\n    require(checkMultisig([delegate, tweak(operator, board)], [approval, op]));\n  }\n\n  function exit(signature all) tapscript {\n    require(older(blocks(180)));\n    require(checkSig(all, rescue));\n  }\n}\n"
+    }
+  },
+  "compiler": {
+    "name": "arkadec",
+    "version": "0.2.0",
+    "options": {
+      "optimize": true
+    }
+  },
+  "updatedAt": "2026-12-15T07:21:57.582605700+00:00",
+  "fingerprint": "sha256:4ae6e5ce335e413dbc902fb1f4be174575a657b52b3569b76a5e144eb641889e"
+}

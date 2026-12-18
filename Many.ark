@@ -1,0 +1,36 @@
+pragma arkade ^0.2.0;
+
+contract Many(pubkey rescue, pubkey delegate, int count, int net, bytes32 payoutHash) {
+  function board() {
+    require(tx.proof.field("type") == "register");
+    require(tx.proof.field("onchain_output_indexes") == "[]");
+    require(tx.version == 2);
+    require(tx.numInputs == 2);
+    require(this.activeInputIndex == 1);
+    require(tx.input.current.value == net + 2000);
+    require(count >= 1);
+    require(count <= 100);
+    require(tx.numOutputs == count + 1);
+    bytes32 h = sha256("sv2/arkade/payouts/v1");
+    for (i) in 0..100 {
+      if (i < count) {
+        let pay = tx.outputs[i].script;
+        require(pay.version == 1);
+        require(size(pay.program) == 32);
+        h = sha256(h + pay.program + int2bytes(tx.outputs[i].value, 8));
+      }
+    }
+    require(h == payoutHash);
+    require(tx.outputs[count].script.version == -1);
+    require(tx.outputs[count].value == 0);
+  }
+
+  function board(signature approval, signature op) tapscript {
+    require(checkMultisig([delegate, tweak(operator, board)], [approval, op]));
+  }
+
+  function exit(signature all) tapscript {
+    require(older(blocks(180)));
+    require(checkSig(all, rescue));
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "formatVersion": 1,
+  "contractName": "Solo",
+  "constructorInputs": [
+    {
+      "name": "owner",
+      "type": "pubkey"
+    },
+    {
+      "name": "destination",
+      "type": "bytes32"
+    },
+    {
+      "name": "sats",
+      "type": "int"
+    }
+  ],
+  "functions": [
+    {
+      "name": "board",
+      "arkade": {
+        "inputs": [],
+        "asm": [
+          "<sats>",
+          "0x74797065",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x7265676973746572",
+          "OP_EQUALVERIFY",
+          "0x6f6e636861696e5f6f75747075745f696e6465786573",
+          "OP_INSPECTINTENTMESSAGE",
+          "OP_VERIFY",
+          "0x5b5d",
+          "OP_EQUALVERIFY",
+          "OP_INSPECTVERSION",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMINPUTS",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "OP_PUSHCURRENTINPUTINDEX",
+          "OP_INSPECTINPUTVALUE",
+          "OP_OVER",
+          "2000",
+          "OP_ADD",
+          "OP_NUMEQUALVERIFY",
+          "OP_INSPECTNUMOUTPUTS",
+          "2",
+          "OP_NUMEQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "1",
+          "OP_NUMEQUALVERIFY",
+          "<destination>",
+          "OP_EQUALVERIFY",
+          "0",
+          "OP_INSPECTOUTPUTVALUE",
+          "OP_SWAP",
+          "OP_NUMEQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTSCRIPTPUBKEY",
+          "OP_SWAP",
+          "OP_OVER",
+          "OP_NIP",
+          "OP_NIP",
+          "-1",
+          "OP_NUMEQUALVERIFY",
+          "1",
+          "OP_INSPECTOUTPUTVALUE",
+          "0",
+          "OP_NUMEQUAL"
+        ]
+      },
+      "leaves": [
+        {
+          "name": "board",
+          "witness": [
+            {
+              "name": "minerSig",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            },
+            {
+              "name": "op",
+              "type": "signature",
+              "encoding": "schnorr-64",
+              "injected": true
+            }
+          ],
+          "asm": [
+            "<owner>",
+            "OP_CHECKSIGVERIFY",
+            "<OPERATOR_KEY:board>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "exit",
+      "leaves": [
+        {
+          "name": "exit",
+          "witness": [
+            {
+              "name": "minerSig",
+              "type": "signature",
+              "encoding": "schnorr-64"
+            }
+          ],
+          "asm": [
+            "120",
+            "OP_CHECKSEQUENCEVERIFY",
+            "OP_DROP",
+            "<owner>",
+            "OP_CHECKSIG"
+          ]
+        }
+      ]
+    }
+  ],
+  "codeHash": "sha256:7c5baefc4c77b822e7705c6b1e05e4ead15cdc0c1d85ced872720508f2cc5fb8",
+  "source": {
+    "entry": "Solo.ark",
+    "files": {
+      "Solo.ark": "pragma arkade ^0.2.0;\n\ncontract Solo(pubkey owner, bytes32 destination, int sats) {\n  function board() {\n    require(tx.proof.field(\"type\") == \"register\");\n    require(tx.proof.field(\"onchain_output_indexes\") == \"[]\");\n    require(tx.version == 2);\n    require(tx.numInputs == 2);\n    require(this.activeInputIndex == 1);\n    require(tx.input.current.value == sats + 2000);\n    require(tx.numOutputs == 2);\n    let pay0 = tx.outputs[0].script;\n    require(pay0.version == 1);\n    require(pay0.program == destination);\n    require(tx.outputs[0].value == sats);\n    require(tx.outputs[1].script.version == -1);\n    require(tx.outputs[1].value == 0);\n  }\n\n  function board(signature minerSig, signature op) tapscript {\n    require(checkMultisig([owner, tweak(operator, board)], [minerSig, op]));\n  }\n\n  function exit(signature minerSig) tapscript {\n    require(older(blocks(120)));\n    require(checkSig(minerSig, owner));\n  }\n}\n"
+    }
+  },
+  "compiler": {
+    "name": "arkadec",
+    "version": "0.2.0",
+    "options": {
+      "optimize": true
+    }
+  },
+  "updatedAt": "2026-12-14T19:26:11.358000600+00:00",
+  "fingerprint": "sha256:d71e9a0e9aaa674f64e4a91f04bb6e430f73116d7049e7a868f36ea627699bec"
+}
