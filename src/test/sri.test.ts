@@ -90,7 +90,7 @@ test('wrong job', () => {
 
 test('header gap and fake batch', () => {
   const snapshot = read('sri.json'), record = read('claims.json');
-  const folder = mkdtempSync(join(tmpdir(), 'stratarkade-test-'));
+  const folder = mkdtempSync(join(tmpdir(), 'stratumv2-arkade-test-'));
   try {
     for (const filename of ['claim-exit.json', 'bitcoin-block.hex', 'chain.json']) {
       copyFileSync(join(DIR, filename), join(folder, filename));

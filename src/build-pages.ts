@@ -58,8 +58,8 @@ export function buildPages(): void {
   mkdirSync(join(docs, 'reports'), { recursive: true });
   copyFileSync(join(ROOT, 'evidence', 'direct', 'dashboard.png'),
     join(docs, 'assets', 'dashboard.png'));
-  copyFileSync(join(ROOT, 'stratarkade-report.html'),
-    join(docs, 'reports', 'stratarkade-report.html'));
+  copyFileSync(join(ROOT, 'stratumv2-arkade-report.html'),
+    join(docs, 'reports', 'stratumv2-arkade-report.html'));
   copyFileSync(join(ROOT, 'sri-report.html'),
     join(docs, 'reports', 'sri-report.html'));
 
@@ -113,7 +113,7 @@ export function buildPages(): void {
     },
   };
   writeFileSync(join(docs, 'data.js'),
-    'window.STRATARKADE_DATA = ' + JSON.stringify(data) + ';\n', 'utf8');
+    'window.STRATUMV2_ARKADE_DATA = ' + JSON.stringify(data) + ';\n', 'utf8');
 
   const claimRows = claimsRecord.params.members.map((member: any, index: number) =>
     `<tr><td>${String(index + 1).padStart(3, '0')}</td><td><code>${esc(member.key)}</code></td>` +

@@ -32,7 +32,7 @@ npm run verify
 
 The [technical walkthrough](DIRECT.md) explains the test, the [fault injected into the reference pool](sri-lab/ignore-share.patch), the [ledger contract](ShareLedger.ark), and the [evidence](evidence/direct).
 
-[![stratumv2-arkade report showing five accepted shares, six credited shares and the recovered payout](evidence/direct/dashboard.png)](stratarkade-report.html)
+[![stratumv2-arkade report showing five accepted shares, six credited shares and the recovered payout](evidence/direct/dashboard.png)](stratumv2-arkade-report.html)
 
 ## How the PoC works
 

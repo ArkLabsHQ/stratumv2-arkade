@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const DATA = window.STRATARKADE_DATA;
+  const DATA = window.STRATUMV2_ARKADE_DATA;
   if (!DATA) return;
 
   const byId = id => document.getElementById(id);
@@ -261,7 +261,7 @@
         'Arkade rejected invalid work, a changed beneficiary, a replay, a removed credit, and a seventh credit.',
         'The single coinbase output was spent only for the payout batch; the final withdrawal confirmed at block 412.',
       ],
-      link: 'reports/stratarkade-report.html', linkLabel: 'Open the direct recovery report',
+      link: 'reports/stratumv2-arkade-report.html', linkLabel: 'Open the direct recovery report',
     },
     pool: {
       title: 'The unmodified Stratum V2 reference pool pays one Arkade reward contract.',
