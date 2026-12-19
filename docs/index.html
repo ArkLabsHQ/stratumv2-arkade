@@ -4,30 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="StratArkade V2: a Stratum V2 and Arkade proof of concept for recovering an ignored miner share with one coinbase output.">
+  <meta name="description" content="stratumv2-arkade: a Stratum V2 and Arkade proof of concept for recovering an ignored miner share with one coinbase output.">
   <meta name="theme-color" content="#18231d">
-  <title>StratArkade V2 · Stratum V2 × Arkade</title>
+  <title>stratumv2-arkade · Stratum V2 × Arkade</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#top" aria-label="StratArkade V2 home">
+      <a class="brand" href="#top" aria-label="stratumv2-arkade home">
         <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M4 24 18 16l14 8-14 8Z" fill="#18231d"/>
           <path d="M4 17 18 9l14 8-14 8Z" fill="#f6f3ea" stroke="#18231d" stroke-width="2"/>
           <path d="M4 10 18 2l14 8-14 8Z" fill="#e88439" stroke="#18231d" stroke-width="2"/>
           <path d="m13 10 5-3 5 3-5 3Z" fill="#18231d"/>
         </svg>
-        <span>StratArkade <b>V2</b></span>
+        <span>stratumv2-<b>arkade</b></span>
       </a>
       <nav class="nav" aria-label="Page sections">
         <a href="#dropped-share">Dropped share</a>
         <a href="#hundred-miners">100 miners</a>
         <a href="#evidence">Evidence</a>
         <a href="#verify">Verify</a>
-        <a class="nav-source" href="https://github.com/ArkLabsHQ/stratarkade-v2" target="_blank" rel="noreferrer">
+        <a class="nav-source" href="https://github.com/ArkLabsHQ/stratumv2-arkade" target="_blank" rel="noreferrer">
           Source
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8m0-8-9 9M5 6H4v10h10v-1"/></svg>
         </a>
@@ -40,7 +40,7 @@
       <div class="wrap">
         <div class="hero-copy">
           <p class="kicker"><span></span> Stratum V2 × Arkade · Bitcoin regtest</p>
-          <h1>StratArkade <em>V2</em></h1>
+          <h1>stratumv2-<em>arkade</em></h1>
           <p class="hero-lead">One coinbase output. A share ledger on Arkade. When a pool ignores a valid share, the miner can submit it directly and get paid without the pool signing.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#dropped-share">
@@ -273,7 +273,7 @@
         <div class="evidence-panel" id="evidencePanel" role="tabpanel"></div>
 
         <figure class="screenshot">
-          <img src="assets/dashboard.png" alt="StratArkade V2 dashboard showing three miners, five accepted shares, six Arkade credits, and the recovered payout." loading="lazy" width="1312" height="748">
+          <img src="assets/dashboard.png" alt="stratumv2-arkade dashboard showing three miners, five accepted shares, six Arkade credits, and the recovered payout." loading="lazy" width="1312" height="748">
           <figcaption><strong>Captured dashboard.</strong> The local runner shows the six-credit ledger, miner payouts, verification checks, and the recovered Rig 03 withdrawal. <a href="reports/stratarkade-report.html">Open the standalone report</a>.</figcaption>
         </figure>
 
@@ -306,7 +306,7 @@
           </div>
         </div>
         <div class="terminal" aria-label="Verification commands">
-          <div class="terminal-head"><span>terminal</span><span class="mono">stratarkade-v2</span></div>
+          <div class="terminal-head"><span>terminal</span><span class="mono">stratumv2-arkade</span></div>
           <pre><code><span class="prompt">$</span> npm ci --ignore-scripts --no-audit --no-fund
 <span class="prompt">$</span> npm test
 <span class="prompt">$</span> npm run verify
@@ -321,7 +321,7 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span><strong>StratArkade V2</strong> · Compiled TypeScript PoC · Regtest research fixture</span>
+      <span><strong>stratumv2-arkade</strong> · Compiled TypeScript PoC · Regtest research fixture</span>
       <span class="mono">@arkade-os/sdk 0.5.22 · SRI 499b92f4</span>
     </div>
   </footer>

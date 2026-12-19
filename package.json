@@ -1,5 +1,5 @@
 {
-  "name": "sv2-arkade-coinbase-lab",
+  "name": "stratumv2-arkade",
   "private": true,
   "type": "module",
   "scripts": {

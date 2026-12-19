@@ -1,4 +1,4 @@
-# StratArkade V2
+# stratumv2-arkade
 
 What happens when a Stratum V2 pool ignores a valid share? In this Arkade regtest experiment, the miner submits the same work directly to Arkade while the SRI pool is paused. The miner receives **208,333,000 sats** and later withdraws **208,332,000 sats** with the Arkade operator offline.
 
@@ -32,7 +32,7 @@ npm run verify
 
 The [technical walkthrough](DIRECT.md) explains the test, the [fault injected into the reference pool](sri-lab/ignore-share.patch), the [ledger contract](ShareLedger.ark), and the [evidence](evidence/direct).
 
-[![StratArkade V2 report showing five accepted shares, six credited shares and the recovered payout](evidence/direct/dashboard.png)](stratarkade-report.html)
+[![stratumv2-arkade report showing five accepted shares, six credited shares and the recovered payout](evidence/direct/dashboard.png)](stratarkade-report.html)
 
 ## How the PoC works
 

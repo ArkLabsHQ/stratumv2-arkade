@@ -16,7 +16,7 @@ function reportPage(title: string, kicker: string, body: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>${esc(title)} · StratArkade V2</title>
+  <title>${esc(title)} · stratumv2-arkade</title>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
@@ -29,7 +29,7 @@ function reportPage(title: string, kicker: string, body: string): string {
           <path d="M4 10 18 2l14 8-14 8Z" fill="#e88439" stroke="#18231d" stroke-width="2"/>
           <path d="m13 10 5-3 5 3-5 3Z" fill="#18231d"/>
         </svg>
-        <span>StratArkade <b>V2</b></span>
+        <span>stratumv2-<b>arkade</b></span>
       </a>
       <nav class="nav"><a href="../index.html#evidence">Back to evidence</a></nav>
     </div>
@@ -40,7 +40,7 @@ function reportPage(title: string, kicker: string, body: string): string {
     ${body}
   </main>
   <footer class="footer">
-    <div class="wrap footer-inner"><span><strong>StratArkade V2</strong> · Regtest research fixture</span><span class="mono">@arkade-os/sdk 0.5.22 · SRI 499b92f4</span></div>
+    <div class="wrap footer-inner"><span><strong>stratumv2-arkade</strong> · Regtest research fixture</span><span class="mono">@arkade-os/sdk 0.5.22 · SRI 499b92f4</span></div>
   </footer>
 </body>
 </html>`;
