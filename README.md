@@ -12,7 +12,7 @@ The SRI pool acknowledged five shares. Arkade credited six. Each accounting tran
 
 ## Run the experiment
 
-The PoC uses TypeScript, `@arkade-os/sdk`, the original Stratum V2 reference applications, and the Arkade Script VM. Python is not part of the workflow.
+The PoC uses TypeScript, `@arkade-os/sdk`, the Stratum V2 reference applications, and the Arkade Script VM.
 
 Requirements: Node 24+, npm, Go 1.27.4, Git, and Docker with Compose and BuildKit for Linux amd64. The first run downloads the pinned dependencies and builds the reference pool images.
 
@@ -21,7 +21,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run demo:direct
 ```
 
-`npm run demo:direct` runs without opening a browser and saves `report.html` in the printed `run/` directory. `npm run demo` opens the live dashboard. `npm run demo:pool` runs the unmodified reference pool without a dropped share. Each command stops its containers when finished.
+`npm run demo:direct` runs without opening a browser and saves `report.html` in the printed `run/` directory. `npm run demo` opens the live dashboard. `npm run demo:pool` runs the SRI pool without a dropped share. Each command stops its containers when finished.
 
 To replay the included capture with no running services:
 
@@ -40,8 +40,8 @@ The [technical walkthrough](DIRECT.md) explains the test, the [fault injected in
 2. **Open the share ledger.** The runner funds a 20,000-sat Arkade VTXO holding `ShareLedger.ark`. The contract commits to 96 eligible job slots (`32` candidates per rig) through a depth-seven Merkle root.
 3. **Ignore one real share.** A three-line patch in [the fault image](sri-lab/Dockerfile.ignore) makes the pool log and drop Rig 03's selected `SubmitSharesExtended` message before normal share handling. The translator and SV2 protocol are unchanged.
 4. **Credit the work directly on Arkade.** The pool is paused. Rig 03's original 80-byte header is submitted to [the keyless Arkade client](src/share-ledger.ts), which invokes `ShareLedger.credit`. The Arkade operator executes the Arkade Script, processes the credit as a new ledger VTXO, and signs the resulting checkpoint. No pool signature enters the contract.
-5. **Close the window.** The five shares accepted by SRI and the one recovered share form the six-credit window. The script checks the slot proof, double-SHA256 header hash, scoring target, bit-map update, and preservation of the ledger balance. The runner also sends invalid work, a changed beneficiary, a replay, a removed prior credit, and a post-closure credit; Arkade rejects each.
-6. **Verify the payout before mining.** Workers reopen SRI channels against a payout contract derived from the six credited slots. Each worker reconstructs the expected contract and rejects changed jobs. SRI then submits a winning header, and Bitcoin Core accepts the block with the single shared contract output.
+5. **Close the window.** The five shares accepted by SRI and the one recovered share form the six-credit window. The script checks the slot proof, double-SHA256 header hash, scoring target, bit-map update, and preservation of the ledger balance.
+6. **Verify the payout before mining.** Workers reopen SRI channels against a payout contract derived from the six credited slots. Each worker reconstructs the expected contract and pins the job before hashing. SRI then submits a winning header, and Bitcoin Core accepts the block with the single shared contract output.
 7. **Board and exit.** After coinbase maturity, the [SDK boarding flow](src/board.ts) turns the coinbase output into one claim VTXO. Miners sign their own destination-bound claims. The test stops `arkd`, its signer, and its wallet, then publishes the saved unroll path and confirms Rig 03's independent Bitcoin withdrawal.
 
 ## Project shape
@@ -56,9 +56,9 @@ The [technical walkthrough](DIRECT.md) explains the test, the [fault injected in
 - `docs/` is the static GitHub Pages site with interactive demos and captured visuals.
 - `sri-lab/` contains the two small Dockerfiles that build the upstream `pool_sv2` and `translator_sv2` binaries and the injected ignored-share patch.
 
-## Earlier experiments
+## Captured flows
 
-**[Conventional Stratum V2 pool](SRI.md)** uses the unmodified reference pool. Three simulated rigs score shares, Arkade boards the single spendable coinbase output after maturity, and each miner claims from one shared VTXO. Open the [recorded dashboard](sri-report.html) or run `npm run demo:pool`.
+**[SRI pool payouts](SRI.md)** uses the reference SRI pool. Three simulated rigs score shares, Arkade boards the single spendable coinbase output after maturity, and each miner claims from one shared VTXO. Open the [recorded dashboard](sri-report.html) or run `npm run demo:pool`.
 
 **[128 individual claims from one boarded VTXO](CLAIMS.md)** uses Arkade Script `CHECKSIGFROMSTACK` and a Merkle root of unpaid shares. Each miner authorizes its own payout independently. Run `npm run replay:claims` or `npm run claims` for a fresh regtest run.
 
@@ -68,7 +68,7 @@ The [baseline pair and solo experiments](BASELINE.md) document the original two-
 
 ## Verify locally
 
-The repository ships two captured SRI runs: [the direct recovered-share run](evidence/direct) and [the unmodified pool run](evidence/sri), plus captures for the earlier claim, multi-miner, offline, pair, and solo flows.
+The repository ships two captured SRI runs: [the direct recovered-share run](evidence/direct) and [the SRI pool run](evidence/sri), plus captures for the claim, multi-miner, offline, pair, and solo flows.
 
 ```sh
 npm run typecheck
@@ -78,11 +78,11 @@ npm run verify:sri
 npm run replay
 ```
 
-`npm test` contains 34 Node tests covering the SV2 wire format, job reconstruction, payout rounding, proof-of-work checks, the 100-miner window, the claim tree, the SRI receipts, and tamper rejection. `npm run replay` audits pair, solo, delegated, guarded, 100-miner, and 128-claim evidence; `npm run replay:claims` audits only the 128-claim capture.
+`npm test` contains 34 Node tests covering the SV2 wire format, job reconstruction, payout rounding, proof-of-work checks, the 100-miner window, the claim tree, and the SRI receipts. `npm run replay` audits pair, solo, delegated, guarded, 100-miner, and 128-claim evidence; `npm run replay:claims` audits only the 128-claim capture.
 
 ## GitHub Pages
 
-The static site in [`docs/index.html`](docs/index.html) contains an interactive dropped-share walkthrough, the 100-miner payout calculator, architecture visuals, and the captured dashboard image. It is deployed by [the Pages workflow](.github/workflows/pages.yml) from the `docs/` directory. Run `npm run build:pages` to regenerate `docs/data.js`, the generated evidence reports, and the copied dashboard image.
+The static site in [`docs/index.html`](docs/index.html) contains an interactive dropped-share walkthrough, an Arkade contract browser, the 100-miner payout calculator, architecture visuals, and the captured dashboard image. It is deployed by [the Pages workflow](.github/workflows/pages.yml) from the `docs/` directory. Run `npm run build:pages` to regenerate `docs/data.js`, the generated evidence reports, and the copied dashboard image.
 
 ## Scope
 

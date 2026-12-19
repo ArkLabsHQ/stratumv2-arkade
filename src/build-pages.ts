@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claimAudit } from './claim-audit.ts';
 import { renderReports } from './render-reports.ts';
@@ -70,6 +70,35 @@ export function buildPages(): void {
   const manyRecovery = readJson(join(ROOT, 'evidence', 'many-recovery.json'));
   const claims = claimAudit(join(ROOT, 'evidence', 'claims'));
   const claimsRecord = readJson(join(ROOT, 'evidence', 'claims', 'claims.json'));
+  const contracts = [
+    {
+      id: 'share-ledger',
+      file: 'ShareLedger.ark',
+      role: 'Share verification and accounting',
+      summary: 'Verifies the 96-slot Merkle path, double-SHA-256 header hash, fixed scoring target, bitmap change, and single credit transition. Each successor preserves the contract script and 20,000-sat balance.',
+    },
+    {
+      id: 'claim-board',
+      file: 'ClaimBoard.ark',
+      role: 'Coinbase boarding',
+      summary: 'Checks the registration proof that boards the exact 1,250,000,000-sat coinbase into the Claims vault with the initial unpaid root and a 2,000-sat intent fee.',
+    },
+    {
+      id: 'claims',
+      file: 'Claims.ark',
+      role: 'Miner-authorized payouts',
+      summary: 'Checks a miner signature against the epoch, index, amount, and destination, folds the 16-level claim proof from the paid leaf to the successor root, and carries the remaining balance into the next vault.',
+    },
+    {
+      id: 'many',
+      file: 'Many.ark',
+      role: '100-miner payout leaf',
+      summary: 'Commits to the ordered Arkade destination script and sat amount for up to 100 miners, then verifies that registration creates the exact payout vector and zero-value extension.',
+    },
+  ].map(contract => ({
+    ...contract,
+    source: readFileSync(join(ROOT, contract.file), 'utf8').replace(/\r\n/g, '\n').trimEnd(),
+  }));
 
   const data = {
     direct: {
@@ -111,6 +140,7 @@ export function buildPages(): void {
       leafVb: claims.leafVb,
       ancestors: claims.ancestors,
     },
+    contracts,
   };
   writeFileSync(join(docs, 'data.js'),
     'window.STRATUMV2_ARKADE_DATA = ' + JSON.stringify(data) + ';\n', 'utf8');

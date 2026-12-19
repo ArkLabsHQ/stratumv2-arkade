@@ -24,6 +24,7 @@
       </a>
       <nav class="nav" aria-label="Page sections">
         <a href="#dropped-share">Dropped share</a>
+        <a href="#contracts">Contracts</a>
         <a href="#hundred-miners">100 miners</a>
         <a href="#evidence">Evidence</a>
         <a href="#verify">Verify</a>
@@ -54,20 +55,20 @@
           </div>
         </div>
 
-        <div class="topology" aria-label="Architecture: three rigs connect to the SRI pool, which pays one coinbase output; Arkade credits the share ledger and creates the payout contract.">
+        <div class="topology" id="topology" data-step="0" aria-label="Architecture: three rigs connect to the SRI pool, which pays one coinbase output; Arkade credits the share ledger and creates the payout contract.">
           <div class="topology-head">
             <span>LIVE TOPOLOGY</span>
             <span class="mono">3 rigs → 1 reference pool → 1 coinbase output → 1 Arkade ledger</span>
           </div>
           <div class="topology-track">
-            <div class="topo-column">
+            <div class="topo-column" data-stage="rigs">
               <span class="topo-label">Stratum rigs</span>
               <div class="topo-node"><strong>Rig 01</strong><small>3 shares</small></div>
               <div class="topo-node"><strong>Rig 02</strong><small>2 shares</small></div>
               <div class="topo-node topo-node-accent"><strong>Rig 03</strong><small>1 share recovered</small></div>
             </div>
-            <div class="topo-connector"><span>SV1</span><i></i></div>
-            <div class="topo-column">
+            <div class="topo-connector" data-flow="sv1"><span>SV1</span><i></i></div>
+            <div class="topo-column" data-stage="sri">
               <span class="topo-label">Reference software</span>
               <div class="topo-node topo-tall">
                 <strong>SRI pool</strong>
@@ -75,8 +76,8 @@
                 <em>pinned 499b92f4</em>
               </div>
             </div>
-            <div class="topo-connector"><span>SV2</span><i></i></div>
-            <div class="topo-column">
+            <div class="topo-connector" data-flow="sv2"><span>SV2</span><i></i></div>
+            <div class="topo-column" data-stage="ledger">
               <span class="topo-label">Arkade state</span>
               <div class="topo-node topo-tall topo-ledger">
                 <strong>ShareLedger.ark</strong>
@@ -84,8 +85,8 @@
                 <em>single operator signature</em>
               </div>
             </div>
-            <div class="topo-connector"><span>1 P2TR</span><i></i></div>
-            <div class="topo-column">
+            <div class="topo-connector" data-flow="payout"><span>1 P2TR</span><i></i></div>
+            <div class="topo-column" data-stage="reward">
               <span class="topo-label">Bitcoin reward</span>
               <div class="topo-node topo-tall topo-reward">
                 <strong>Coinbase #301</strong>
@@ -137,6 +138,7 @@
             <label class="loop-toggle"><input type="checkbox" id="autoLoop"> Loop</label>
             <span class="demo-progress mono" id="demoProgress">Step 1 of 8</span>
           </div>
+          <div class="demo-progress-rail" aria-hidden="true"><i id="demoProgressBar"></i></div>
 
           <ol class="step-rail" id="stepRail" aria-label="Dropped-share demo steps"></ol>
 
@@ -187,11 +189,63 @@
       </div>
     </section>
 
+    <section class="section contract-section" id="contracts">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">02 · Arkade-specific contracts</p>
+            <h2>Arkade Script verifies every share and payout transition.</h2>
+          </div>
+          <p class="section-lead">These are the contract sources used in the captured runs. Select one to inspect its state-packet checks, Merkle proofs, and miner authorization rules.</p>
+        </div>
+
+        <div class="contract-workbench">
+          <div class="contract-nav" role="tablist" aria-label="Arkade contract sources">
+            <button class="contract-tab active" role="tab" aria-selected="true" data-contract="share-ledger">
+              <span class="contract-tab-name">ShareLedger.ark</span>
+              <small>Share accounting</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="claim-board">
+              <span class="contract-tab-name">ClaimBoard.ark</span>
+              <small>Coinbase boarding</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="claims">
+              <span class="contract-tab-name">Claims.ark</span>
+              <small>Miner payouts</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="many">
+              <span class="contract-tab-name">Many.ark</span>
+              <small>100 miner VTXOs</small>
+            </button>
+          </div>
+
+          <div class="contract-view" role="tabpanel">
+            <div class="contract-head">
+              <div>
+                <span class="contract-role" id="contractRole">Share verification and accounting</span>
+                <h3 id="contractName">ShareLedger.ark</h3>
+              </div>
+              <div class="contract-badges"><span>Arkade Script</span><span>@arkade ^0.2.0</span></div>
+            </div>
+            <p class="contract-summary" id="contractSummary"></p>
+            <div class="contract-code-head">
+              <span class="mono" id="contractPath">ShareLedger.ark</span>
+              <span class="contract-code-actions">
+                <span class="mono" id="contractLines">45 lines</span>
+                <button class="copy-btn contract-copy" id="contractCopy" type="button">Copy</button>
+              </span>
+            </div>
+            <pre class="contract-code" tabindex="0" aria-label="Arkade contract source"><code id="contractCode"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-alt" id="hundred-miners">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker">02 · 100-miner payout</p>
+            <p class="section-kicker">03 · 100-miner payout</p>
             <h2>One coinbase output. One hundred miner balances.</h2>
           </div>
           <p class="section-lead">The captured 128-share window rewards 100 distinct keys. Move the slider through the captured share order to see the payout contract recalculate with largest-remainder rounding.</p>
@@ -250,10 +304,10 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker">03 · Evidence</p>
+            <p class="section-kicker">04 · Evidence</p>
             <h2>Every claim has a replay path.</h2>
           </div>
-          <p class="section-lead">The included captures cover the recovered Stratum share, an unmodified SRI pool, 128 miner-authorized claims, and the 100-miner payout leaf. The TypeScript verifier and Go Arkade VM read the same records.</p>
+          <p class="section-lead">The captured runs cover the recovered Stratum share, an SRI pool, 128 miner-authorized claims, and the 100-miner payout leaf. The verifier and Arkade VM read the same records.</p>
         </div>
 
         <div class="evidence-tabs" role="tablist" aria-label="Evidence views">
@@ -295,14 +349,14 @@
     <section class="section section-dark" id="verify">
       <div class="wrap verify-grid">
         <div>
-          <p class="section-kicker">04 · Replay it</p>
-          <h2>No Python. No running services. No miner keys.</h2>
-          <p class="section-lead">Arkade logic runs through <code>@arkade-os/sdk</code> and the original Stratum V2 reference applications. The Go Arkade Script VM verifies saved executions, and Node replays every job, ledger transition, claim, and Bitcoin withdrawal.</p>
+          <p class="section-kicker">05 · Replay it</p>
+          <h2>Every job, ledger state, claim, and payout is in the capture.</h2>
+          <p class="section-lead">The recorded run contains the SRI share acknowledgements, direct Arkade credit, boarded reward, claim chain, and confirmed Bitcoin withdrawal. Node reconstructs each record while the Go Arkade VM validates every contract transition.</p>
           <div class="verify-checks">
-            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>34 Node tests</strong> cover SV2 frames, payout rounding, PoW, claim trees, and tamper rejection.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>34 Node tests</strong> cover SV2 frames, payout rounding, PoW, claim trees, and evidence replay.</span></div>
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Direct recovery</strong> verifies the ignored header, six ledger updates, batch, claims, and exit.</span></div>
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>100 miners</strong> verifies a 128-share window, 100 VTXOs, and two independent CSV withdrawals.</span></div>
-            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Original SRI reference</strong> is built from the pinned upstream <code>sv2-apps</code> revision.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>SRI pool and translators</strong> are built from revision <code>499b92f4</code>.</span></div>
           </div>
         </div>
         <div class="terminal" aria-label="Verification commands">
