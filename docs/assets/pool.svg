@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 454" fill="none">
-  <title>Three mining rigs contribute to one Bitcoin reward and receive three Arkade payouts</title>
+  <title>Stratum V2 mining and Arkade payouts</title>
+  <g id="still"/>
+  <g id="lab-still"/>
   <defs>
     <linearGradient id="top" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7ddff"/></linearGradient>
     <linearGradient id="chip" x1="0" x2=".8" y1=".5" y2=".6"><stop stop-color="#aaa1ff"/><stop offset="1" stop-color="#7252fa"/></linearGradient>
@@ -63,9 +65,13 @@
     <path id="wires" d="M118 103l62 31q9 4 9 16v31q0 10 10 15l87 43M117 222h167M118 352l62-31q9-4 9-16v-31q0-10 10-15l87-43M377 221l100-50q9-5 9-15v-25q0-9 10-14l82-41M389 222h201M382 231l90 45q9 5 9 15v20q0 9 10 14l87 43"/>
   </defs>
   <style>
+    #lab, #lab:target + #pool, #lab-still:target ~ #pool { display:none }
+    #lab:target, #lab-still:target ~ #lab { display:inline }
+    #still:target ~ *, #lab-still:target ~ * { --motion:paused }
     .fan{animation:spin 4s linear infinite}
     .packets{animation:signal 2.8s linear infinite}
     .block{animation:float 4s ease-in-out infinite}
+    .fan,.packets,.block{animation-play-state:var(--motion,running)}
     @keyframes spin{to{transform:rotate(360deg)}}
     @keyframes signal{to{stroke-dashoffset:-100}}
     @keyframes float{50%{transform:translateY(-8px)}}
@@ -73,6 +79,47 @@
   </style>
   <ellipse cx="340" cy="234" rx="320" ry="198" fill="url(#haze)"/>
   <rect width="680" height="454" mask="url(#fade)" fill="url(#grid)"/>
+  <g id="lab">
+    <defs>
+      <g id="share">
+        <use xlink:href="#base" transform="scale(.77)"/>
+        <path d="M-25 0l17 10 34-20" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path id="bypass" d="M105 295l136 68q12 6 24 0l127-64"/>
+      <path id="out" d="M475 222l107-54q9-4 9-16v-45"/>
+    </defs>
+    <g stroke-width="3" stroke-linecap="round">
+      <path d="M87 287v-40q0-12 11-17l104-52" stroke="#b5abe7" stroke-dasharray="6 7"/>
+      <use xlink:href="#out" stroke="#b5abe7"/>
+      <use xlink:href="#out" class="packets" stroke="#6344e6" stroke-dasharray="14 86"/>
+      <use xlink:href="#bypass" stroke="#ffc684"/>
+      <use xlink:href="#bypass" class="packets" stroke="#ff8811" stroke-width="5" stroke-dasharray="16 84"/>
+      <circle cx="87" cy="248" r="5" fill="#fff" stroke="#a197df"/>
+      <circle cx="253" cy="366" r="6" fill="#fff" stroke="#ff8811"/>
+      <circle cx="553" cy="183" r="5" fill="#fff" stroke="#8064e7"/>
+    </g>
+    <use xlink:href="#rig" x="85" y="286"/>
+    <use xlink:href="#wallet" x="593" y="96"/>
+    <use xlink:href="#coin" x="550" y="138"/>
+    <path d="M112 200l185-92 280 140-185 92Z" fill="#3c2892" opacity=".21" filter="url(#shadow)"/>
+    <use xlink:href="#share" x="296" y="116"/>
+    <use xlink:href="#share" x="200" y="164"/>
+    <use xlink:href="#share" x="392" y="164"/>
+    <use xlink:href="#share" x="296" y="212"/>
+    <use xlink:href="#share" x="488" y="212"/>
+    <g transform="translate(392 270)">
+      <path d="M-83 20l83 42 83-42-83-42Z" stroke="#fcae46" stroke-width="2" stroke-dasharray="4 4"/>
+      <g class="block" stroke-linejoin="round">
+        <path d="M-82-8v22q0 4 5 7l71 35q6 3 12 0l71-35q5-3 5-7V-8" fill="url(#gold)" stroke="#b7580f" stroke-width="2"/>
+        <path d="M0 56v-26l81-40v24q0 4-5 6L5 55Z" fill="#ea7312"/>
+        <path d="M-78-13l72-36q6-3 12 0l72 36q8 5 0 10L6 33q-6 3-12 0L-78-3q-8-5 0-10Z" fill="url(#sun)" stroke="#bf6014" stroke-width="2"/>
+        <path d="M-69-8L0-43 69-8 0 27Z" stroke="#fff0a8" stroke-width="2"/>
+        <path d="M-25-8l17 10 34-20" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+        <path d="M-70 11l13 7m5 2l5 3" stroke="#ffdc8a" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <g id="pool">
   <use xlink:href="#wires" stroke="#aaa0e7" stroke-width="3"/>
   <use xlink:href="#wires" class="packets" stroke="#6339ed" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 88"/>
   <g fill="#fff" stroke="#8064e7" stroke-width="2"><circle cx="189" cy="163" r="5"/><circle cx="189" cy="293" r="5"/><circle cx="483" cy="222" r="5"/></g>
@@ -95,4 +142,5 @@
   <use xlink:href="#coin" x="550" y="119"/><use xlink:href="#coin" x="550" y="110"/><use xlink:href="#coin" x="550" y="101"/>
   <use xlink:href="#coin" x="550" y="262"/><use xlink:href="#coin" x="550" y="253"/>
   <use xlink:href="#coin" x="550" y="405"/>
+  </g>
 </svg>

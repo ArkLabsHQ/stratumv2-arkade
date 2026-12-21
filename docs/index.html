@@ -52,7 +52,10 @@
           <a class="button" href="#run"><svg><use href="#terminal"/></svg>Run locally</a>
         </div>
       </div>
-      <img class="illustration" src="assets/pool.svg" width="680" height="454" alt="Three mining rigs contribute to one Bitcoin block reward. The three wallets receive payouts in proportion to work.">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/pool.svg#still">
+        <img class="illustration" src="assets/pool.svg" width="680" height="454" alt="Three mining rigs contribute to one Bitcoin block reward. The three wallets receive payouts in proportion to work.">
+      </picture>
     </section>
     <section class="wrap" id="demo" aria-label="Recorded payout walkthrough">
       <div class="player">
@@ -165,7 +168,7 @@ npm run demo</code></pre>
   <footer>
     <div class="wrap">
       <strong>Stratum V2 × Arkade</strong>
-      <a href="lab.html#evidence">Technical lab</a>
+      <a href="lab.html">Technical lab</a>
       <a href="lab.html#dropped-share">Share recovery</a>
       <a href="https://github.com/ArkLabsHQ/stratumv2-arkade#readme">Documentation</a>
     </div>

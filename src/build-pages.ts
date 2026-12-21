@@ -17,30 +17,36 @@ function reportPage(title: string, kicker: string, body: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>${esc(title)} · stratumv2-arkade</title>
+  <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../pool.css">
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
+  <header>
+    <nav class="wrap" aria-label="Main">
       <a class="brand" href="../index.html">
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M4 24 18 16l14 8-14 8Z" fill="#18231d"/>
-          <path d="M4 17 18 9l14 8-14 8Z" fill="#f6f3ea" stroke="#18231d" stroke-width="2"/>
-          <path d="M4 10 18 2l14 8-14 8Z" fill="#e88439" stroke="#18231d" stroke-width="2"/>
-          <path d="m13 10 5-3 5 3-5 3Z" fill="#18231d"/>
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#4826bd" d="m1 24 17-9 17 9v4l-17 8-17-8Z"/>
+          <path fill="#8064ff" d="m1 17 17-9 17 9v4l-17 8-17-8Z"/>
+          <path fill="#ff982e" d="M1 10 18 1l17 9v4l-17 8-17-8Z"/>
+          <path fill="#ffbe58" d="m1 10 17-9 17 9-17 8Z"/>
         </svg>
-        <span>stratumv2-<b>arkade</b></span>
+        Stratum V2 <span>×</span> Arkade
       </a>
-      <nav class="nav"><a href="../lab.html#evidence">Back to evidence</a></nav>
-    </div>
+      <a class="source" href="../lab.html#evidence">Back to lab</a>
+    </nav>
   </header>
   <main class="wrap report-page">
     <p class="section-kicker">${esc(kicker)}</p>
     <h1>${esc(title)}</h1>
     ${body}
   </main>
-  <footer class="footer">
-    <div class="wrap footer-inner"><span><strong>stratumv2-arkade</strong> · Regtest research fixture</span><span class="mono">@arkade-os/sdk 0.5.22 · SRI 499b92f4</span></div>
+  <footer>
+    <div class="wrap">
+      <strong>Stratum V2 × Arkade</strong>
+      <a href="../index.html">Pool demo</a>
+      <a href="../lab.html#verify">Verify the results</a>
+    </div>
   </footer>
 </body>
 </html>`;
@@ -182,7 +188,7 @@ export function buildPages(): void {
     <section class="report-section">
       <h2>What the capture shows</h2>
       <p>Claims.ark spends one shared VTXO through a sequence of single-use miner authorizations. Each claim proves membership in a 16-level unpaid Merkle tree, pays the exact destination, and replaces the root. The final claim empties the balance and produces no continuation output.</p>
-      <p>The second claimant also exited on Bitcoin after the Arkade operator, signer, and wallet were stopped. The TypeScript replay reconstructs the authorization and refund trees; the Go VM checks each authenticated checkpoint and Arkade transaction.</p>
+      <p>The second claimant also exited on Bitcoin after the Arkade operator, signer, and wallet were stopped. TypeScript reconstructs the authorization and refund trees. The Arkade virtual machine checks each authenticated checkpoint and transaction.</p>
     </section>
     <section class="report-section">
       <div class="report-section-head"><h2>Miner payout list</h2><span class="mono">${claimsRecord.params.members.length} distinct keys</span></div>
