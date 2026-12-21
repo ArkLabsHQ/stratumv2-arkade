@@ -237,8 +237,8 @@
       (button.dataset.model === 'reserve') === prefunded)));
     tabs.forEach((tab, i) => { tab.lastChild.textContent = (prefunded ? reserveLabels : blockLabels)[i]; });
     image.alt = prefunded ? 'An Arkade reserve sends a fixed payout to each of two mining rigs.' : blockAlt;
-    // Chromium shares the SVG animation clock across fragments of one cached URL.
-    const still = prefunded ? 'assets/pool.svg?still=reserve#reserve-still' : 'assets/pool.svg?still=block#still';
+    // Use separate URLs for SVG views so a cached fragment always redraws.
+    const still = prefunded ? 'assets/pool-still.svg?view=reserve#reserve-still' : 'assets/pool-still.svg?view=block#still';
     const animated = prefunded ? 'assets/pool.svg?payout=reserve#reserve' : 'assets/pool.svg';
     const source = document.querySelector('picture source');
     if (source.srcset !== still) source.srcset = still;

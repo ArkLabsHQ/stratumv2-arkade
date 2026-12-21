@@ -68,11 +68,11 @@
   <style>
     #lab, #reserve, #lab:target ~ #pool, #lab-still:target ~ #pool, #reserve:target ~ #pool, #reserve-still:target ~ #pool { display:none }
     #lab:target, #lab-still:target ~ #lab, #reserve:target, #reserve-still:target ~ #reserve { display:inline }
-    #still:target ~ *, #lab-still:target ~ *, #reserve-still:target ~ * { --motion:paused }
+  </style>
+  <style id="motion">
     .fan{animation:spin 4s linear infinite}
     .packets{animation:signal 2.8s linear infinite}
     .block{animation:float 4s ease-in-out infinite}
-    .fan,.packets,.block{animation-play-state:var(--motion,running)}
     @keyframes spin{to{transform:rotate(360deg)}}
     @keyframes signal{to{stroke-dashoffset:-100}}
     @keyframes float{50%{transform:translateY(-8px)}}

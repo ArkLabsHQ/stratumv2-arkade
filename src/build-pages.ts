@@ -64,6 +64,11 @@ export function buildPages(): void {
   mkdirSync(join(docs, 'assets'), { recursive: true });
   mkdirSync(join(docs, 'reports'), { recursive: true });
   renderReports();
+  // A paused SVG can resume when Chromium reuses an image after a motion preference change.
+  const art = readFileSync(join(docs, 'assets', 'pool.svg'), 'utf8');
+  const still = art.replace(/  <style id="motion">[\s\S]*?<\/style>\r?\n/, '');
+  check(still !== art && !still.includes('animation:'), 'expected static pool artwork');
+  writeFileSync(join(docs, 'assets', 'pool-still.svg'), still);
   copyFileSync(join(ROOT, 'evidence', 'direct', 'dashboard.png'),
     join(docs, 'assets', 'dashboard.png'));
   copyFileSync(join(ROOT, 'stratumv2-arkade-report.html'),

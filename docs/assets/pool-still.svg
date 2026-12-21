@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 454" fill="none">
+  <title>Stratum V2 mining and Arkade payouts</title>
+  <g id="still"/>
+  <g id="lab-still"/>
+  <g id="reserve-still"/>
+  <defs>
+    <linearGradient id="top" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7ddff"/></linearGradient>
+    <linearGradient id="chip" x1="0" x2=".8" y1=".5" y2=".6"><stop stop-color="#aaa1ff"/><stop offset="1" stop-color="#7252fa"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1" y1="0" y2=".5"><stop stop-color="#5336cc"/><stop offset="1" stop-color="#351c94"/></linearGradient>
+    <linearGradient id="gold" x1="0" x2=".9" y1=".4" y2=".8"><stop stop-color="#ffb535"/><stop offset="1" stop-color="#ff8412"/></linearGradient>
+    <linearGradient id="sun" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff2b0"/><stop offset=".7" stop-color="#ffc24a"/><stop offset="1" stop-color="#ffad30"/></linearGradient>
+    <radialGradient id="haze"><stop stop-color="#9984f6" stop-opacity=".35"/><stop offset="1" stop-color="#c1b6ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette"><stop offset=".5" stop-color="white"/><stop offset="1"/></radialGradient>
+    <mask id="fade"><ellipse cx="340" cy="228" rx="340" ry="228" fill="url(#vignette)"/></mask>
+    <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 0l64 32m0-32L0 32" stroke="#cbc7ed" stroke-width=".75"/><circle cx="32" cy="16" r="1.5" fill="#b5acde"/></pattern>
+    <filter id="shadow" x="-60%" y="-70%" width="220%" height="270%"><feGaussianBlur stdDeviation="7"/></filter>
+    <g id="rig">
+      <path d="M-59 30l49 25 74-38-48-25z" fill="#392f8f" opacity=".23" filter="url(#shadow)"/>
+      <g stroke="#343462" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M-62-10l73-36 49 24v54l-73 36-49-24z" fill="#dbe0f7"/>
+        <path d="M-62-10l73-36 49 24-73 36z" fill="url(#top)"/>
+        <path d="M-13 14l73-36v54l-73 36z" fill="#a2add6"/>
+        <path d="M-13 20l73-36v40l-73 36z" fill="#c6ceeb"/>
+        <path d="M-56-6l38 19v46l-38-19z" fill="#22264f"/>
+        <path d="M-44-13l53-26 13 6-53 26z" fill="#fff"/>
+        <path d="M-26-4l53-26 15 7-53 26z" fill="#e1e6fb"/>
+        <path d="M-14-6l26-13m-20 15l26-13m-27 37l62-31M-8 52l62-31" stroke="#6776ad" stroke-width="1.4"/>
+      </g>
+      <g transform="matrix(.82 .41 0 1 -37 26)">
+        <circle r="20" fill="#121633" stroke="#8794cb" stroke-width="2"/>
+        <g class="fan" fill="#818bbb">
+          <path id="blade" d="M-2-2Q-17-12-5-16Q4-19 2-4Z"/>
+          <use xlink:href="#blade" transform="rotate(60)"/><use xlink:href="#blade" transform="rotate(120)"/>
+          <use xlink:href="#blade" transform="rotate(180)"/><use xlink:href="#blade" transform="rotate(240)"/>
+          <use xlink:href="#blade" transform="rotate(300)"/>
+        </g>
+        <circle r="5" fill="#a8b7ed" stroke="#262948" stroke-width="2"/>
+      </g>
+      <path d="M-6 28l39-19m-39 24l39-19m-39 24l39-19m-39 24l39-19m-39 24l39-19" stroke="#586497" stroke-width="2"/>
+      <path d="M39 6l15-7v18l-15 7z" fill="#283054"/><path d="M42 10l9-4" stroke="#50f0b5" stroke-width="3"/>
+      <circle cx="43" cy="17" r="1.7" fill="#ffc758"/>
+    </g>
+    <g id="base" stroke="#40308e" stroke-width="2" stroke-linejoin="round">
+      <path d="M-107 0v19q0 5 6 8l93 47q8 4 16 0l93-47q6-3 6-8V0" fill="url(#violet)"/>
+      <path d="M-107 0v19q0 5 6 8l93 47q4 2 8 2V55Z" fill="#6850eb" stroke="none"/>
+      <path d="M-102-6l94-47q8-4 16 0l94 47q10 6 0 12L8 53q-8 4-16 0L-102 6q-10-6 0-12Z" fill="url(#chip)"/>
+      <path d="M-92-2l87-44q5-2 10 0l87 44q4 2 0 4L5 46q-5 2-10 0L-92 2q-4-2 0-4Z" stroke="#dbd6ff" stroke-width="1.3"/>
+      <path d="M-93 22l16 8m6 3l7 3m126 0l8-4m6-3l16-8" stroke="#c8c0ff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="coin">
+      <path d="M-26 0v8c0 18 52 18 52 0V0" fill="url(#gold)" stroke="#b65419" stroke-width="1.6"/>
+      <ellipse rx="26" ry="13" fill="url(#sun)" stroke="#c56c11" stroke-width="1.6"/>
+      <ellipse rx="20" ry="9" stroke="#ef9a18" stroke-width="1.6"/>
+      <path d="M-5-5v12M1-6V6M7-5v10" stroke="#e38612" stroke-width="3" transform="rotate(-25)"/>
+    </g>
+    <g id="wallet" stroke-linejoin="round">
+      <path d="M-56 30l32 19 75-38-32-14z" fill="#3c2892" opacity=".22" filter="url(#shadow)"/>
+      <path d="M-45-7q-9-5 0-12l64-32q7-3 13 1l14 8v55l-72 38-18-10q-3-2-3-8V-13" fill="#b3a5ff" stroke="#4226a3" stroke-width="2"/>
+      <path d="M-43-14l66-33 18 8-68 35z" fill="white" stroke="#513ab6" stroke-width="2"/>
+      <path d="M-28 43V-1q0-5 6-8l65-33q7-3 7 6V7q0 6-6 9l-64 32q-8 4-8-5Z" fill="url(#chip)" stroke="#3a2298" stroke-width="2"/>
+      <path d="M-21 38V-2l60-30" stroke="#ddd7ff" stroke-linecap="round" stroke-width="1.6" stroke-dasharray="3 4"/>
+      <path d="M51-24l-19 9C20-9 20 9 32 5l19-9q3-1 3-5v-12q0-4-3-3Z" fill="url(#violet)" stroke="#3a2298" stroke-width="1.7"/>
+      <circle cx="35" cy="-6" r="3.1" fill="#fff"/>
+      <path d="M-10 15l5 4 11-18" stroke="white" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+    <path id="wires" d="M118 103l62 31q9 4 9 16v31q0 10 10 15l87 43M117 222h167M118 352l62-31q9-4 9-16v-31q0-10 10-15l87-43M377 221l100-50q9-5 9-15v-25q0-9 10-14l82-41M389 222h201M382 231l90 45q9 5 9 15v20q0 9 10 14l87 43"/>
+  </defs>
+  <style>
+    #lab, #reserve, #lab:target ~ #pool, #lab-still:target ~ #pool, #reserve:target ~ #pool, #reserve-still:target ~ #pool { display:none }
+    #lab:target, #lab-still:target ~ #lab, #reserve:target, #reserve-still:target ~ #reserve { display:inline }
+  </style>
+  <ellipse cx="340" cy="234" rx="320" ry="198" fill="url(#haze)"/>
+  <rect width="680" height="454" mask="url(#fade)" fill="url(#grid)"/>
+  <g id="lab">
+    <defs>
+      <g id="share">
+        <use xlink:href="#base" transform="scale(.77)"/>
+        <path d="M-25 0l17 10 34-20" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path id="bypass" d="M105 295l136 68q12 6 24 0l127-64"/>
+      <path id="out" d="M475 222l107-54q9-4 9-16v-45"/>
+    </defs>
+    <g stroke-width="3" stroke-linecap="round">
+      <path d="M87 287v-40q0-12 11-17l104-52" stroke="#b5abe7" stroke-dasharray="6 7"/>
+      <use xlink:href="#out" stroke="#b5abe7"/>
+      <use xlink:href="#out" class="packets" stroke="#6344e6" stroke-dasharray="14 86"/>
+      <use xlink:href="#bypass" stroke="#ffc684"/>
+      <use xlink:href="#bypass" class="packets" stroke="#ff8811" stroke-width="5" stroke-dasharray="16 84"/>
+      <circle cx="87" cy="248" r="5" fill="#fff" stroke="#a197df"/>
+      <circle cx="253" cy="366" r="6" fill="#fff" stroke="#ff8811"/>
+      <circle cx="553" cy="183" r="5" fill="#fff" stroke="#8064e7"/>
+    </g>
+    <use xlink:href="#rig" x="85" y="286"/>
+    <use xlink:href="#wallet" x="593" y="96"/>
+    <use xlink:href="#coin" x="550" y="138"/>
+    <path d="M112 200l185-92 280 140-185 92Z" fill="#3c2892" opacity=".21" filter="url(#shadow)"/>
+    <use xlink:href="#share" x="296" y="116"/>
+    <use xlink:href="#share" x="200" y="164"/>
+    <use xlink:href="#share" x="392" y="164"/>
+    <use xlink:href="#share" x="296" y="212"/>
+    <use xlink:href="#share" x="488" y="212"/>
+    <g transform="translate(392 270)">
+      <path d="M-83 20l83 42 83-42-83-42Z" stroke="#fcae46" stroke-width="2" stroke-dasharray="4 4"/>
+      <g class="block" stroke-linejoin="round">
+        <path d="M-82-8v22q0 4 5 7l71 35q6 3 12 0l71-35q5-3 5-7V-8" fill="url(#gold)" stroke="#b7580f" stroke-width="2"/>
+        <path d="M0 56v-26l81-40v24q0 4-5 6L5 55Z" fill="#ea7312"/>
+        <path d="M-78-13l72-36q6-3 12 0l72 36q8 5 0 10L6 33q-6 3-12 0L-78-3q-8-5 0-10Z" fill="url(#sun)" stroke="#bf6014" stroke-width="2"/>
+        <path d="M-69-8L0-43 69-8 0 27Z" stroke="#fff0a8" stroke-width="2"/>
+        <path d="M-25-8l17 10 34-20" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+        <path d="M-70 11l13 7m5 2l5 3" stroke="#ffdc8a" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <g id="reserve">
+    <defs>
+      <path id="reserveFlowUp" d="M371 237H338C308 237 306 146 281 146"/>
+      <path id="reserveFlowDown" d="M371 237H338C308 237 306 356 281 356"/>
+    </defs>
+
+    <g transform="translate(500 245) scale(1.2)">
+      <use xlink:href="#base"/>
+    </g>
+
+    <g transform="translate(500 207)">
+      <path d="M-106 64L-2 121 97 70 2 18Z" fill="#2f147c" opacity=".34" filter="url(#shadow)"/>
+      <path d="M-88-8L0 38V104L-88 54Z" fill="url(#violet)" stroke="#3b2399" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0 38L88-8V54L0 104Z" fill="#4d31bd" stroke="#321b8a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-72 14L-17 42V83L-72 56Z" fill="#2a147f" opacity=".6" stroke="#8d78ef" stroke-width="1.3"/>
+      <path d="M17 42L72 14V56L17 83Z" fill="#2e1b88" opacity=".55" stroke="#8d78ef" stroke-width="1.3"/>
+      <g fill="#c6baff" opacity=".8">
+        <circle cx="-77" cy="43" r="2"/>
+        <circle cx="-13" cy="76" r="2"/>
+        <circle cx="13" cy="76" r="2"/>
+        <circle cx="77" cy="43" r="2"/>
+      </g>
+
+      <path d="M-88-8L0-53 88-8 0 38Z" fill="#211052" stroke="#c6baff" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-77-7L0-47 77-7 0 32Z" fill="#170d3e"/>
+      <use xlink:href="#coin" transform="translate(-30 -5) scale(.72)"/>
+      <use xlink:href="#coin" transform="translate(27 -8) scale(.74)"/>
+      <use xlink:href="#coin" transform="translate(-2 -19) scale(.66)"/>
+      <use xlink:href="#coin" transform="translate(-43 15) scale(.68)"/>
+      <use xlink:href="#coin" transform="translate(41 12) scale(.72)"/>
+      <use xlink:href="#coin" transform="translate(-8 17) scale(.82)"/>
+      <use xlink:href="#coin" transform="translate(23 13) scale(.76)"/>
+      <path d="M-88-8L0 38 88-8" stroke="#eadfff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-88-8L0-53 88-8" stroke="#aa98fa" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>
+
+      <g stroke-linejoin="round">
+        <path d="M74 7L132-21V49L74 79Z" fill="url(#chip)" stroke="#321b89" stroke-width="2.2"/>
+        <path d="M84 14L121-3V40L84 58Z" fill="#6d55ef" stroke="#d2c8ff" stroke-width="1.4"/>
+        <g transform="rotate(-25 102 27)">
+          <ellipse cx="102" cy="27" rx="12" ry="18" fill="#2b167e" stroke="#f0ebff" stroke-width="2.8"/>
+          <path d="M102 10V44M90 27H114" stroke="#f0ebff" stroke-width="2.2"/>
+          <circle cx="102" cy="27" r="3" fill="#ffbd47"/>
+        </g>
+        <circle cx="76" cy="21" r="3" fill="#cdc2ff" stroke="#34208e" stroke-width="1.3"/>
+        <circle cx="76" cy="64" r="3" fill="#cdc2ff" stroke="#34208e" stroke-width="1.3"/>
+      </g>
+
+      <use xlink:href="#coin" transform="translate(-96 64) scale(.62)"/>
+      <use xlink:href="#coin" transform="translate(-58 92) scale(.76)"/>
+      <use xlink:href="#coin" transform="translate(-13 108) scale(.82)"/>
+      <use xlink:href="#coin" transform="translate(34 83) scale(.7)"/>
+    </g>
+
+    <g fill="none" stroke-linecap="round">
+      <path d="M122 130C145 130 155 113 184 113" stroke="#50cfa9" stroke-width="2.6" stroke-dasharray="2 8"/>
+      <path d="M122 338C145 338 155 321 184 321" stroke="#50cfa9" stroke-width="2.6" stroke-dasharray="2 8"/>
+      <use xlink:href="#reserveFlowUp" stroke="#b5abe7" stroke-width="4" stroke-dasharray="1 11"/>
+      <use xlink:href="#reserveFlowDown" stroke="#b5abe7" stroke-width="4" stroke-dasharray="1 11"/>
+      <use xlink:href="#reserveFlowUp" class="packets" stroke="#ff8b18" stroke-width="6" stroke-dasharray="13 88"/>
+      <use xlink:href="#reserveFlowDown" class="packets" stroke="#ff8b18" stroke-width="6" stroke-dasharray="13 88"/>
+    </g>
+    <g fill="#fff" stroke-width="2">
+      <circle cx="371" cy="237" r="5" stroke="#8064e7"/>
+      <circle cx="338" cy="237" r="4.5" stroke="#8064e7"/>
+      <circle cx="281" cy="146" r="5" stroke="#ff8b18"/>
+      <circle cx="281" cy="356" r="5" stroke="#ff8b18"/>
+    </g>
+
+    <use xlink:href="#rig" x="78" y="118"/>
+    <use xlink:href="#rig" x="78" y="326"/>
+    <use xlink:href="#wallet" x="228" y="114"/>
+    <use xlink:href="#wallet" x="228" y="334"/>
+    <use xlink:href="#coin" transform="translate(186 151) scale(.8)"/>
+    <use xlink:href="#coin" transform="translate(186 369) scale(.8)"/>
+  </g>
+  <g id="pool">
+  <use xlink:href="#wires" stroke="#aaa0e7" stroke-width="3"/>
+  <use xlink:href="#wires" class="packets" stroke="#6339ed" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 88"/>
+  <g fill="#fff" stroke="#8064e7" stroke-width="2"><circle cx="189" cy="163" r="5"/><circle cx="189" cy="293" r="5"/><circle cx="483" cy="222" r="5"/></g>
+  <use xlink:href="#rig" x="85" y="79"/><use xlink:href="#rig" x="85" y="210"/><use xlink:href="#rig" x="85" y="341"/>
+  <g transform="translate(337 211)">
+    <path d="M-120 58L0 121l120-63L0 0z" fill="#352087" opacity=".28" filter="url(#shadow)"/>
+    <use xlink:href="#base" y="31"/><use xlink:href="#base"/>
+    <g class="block" stroke-linejoin="round" stroke-width="2">
+      <path d="M-69-108L0-143l69 35v91L0 18l-69-35z" fill="#ff8119" stroke="#bf6014"/>
+      <path d="M-69-108L0-73v91l-69-35Z" fill="url(#gold)" stroke="#bf6014"/>
+      <path d="M-69-108L0-143l69 35L0-73Z" fill="url(#sun)" stroke="#cf740b"/>
+      <path d="M-59-106l59 30 55-28M-4-68v76" stroke="#ffdf91"/>
+      <path d="M11-67l47-24v67L11 0Z" stroke="#ffd679" opacity=".8"/>
+      <g transform="matrix(.83 .42 0 1 -37 -46) rotate(12)" fill="#fff">
+        <path fill-rule="evenodd" d="M-18-20h7v-8h5v8h5v-8h5v8c17 0 18 14 10 18C26 2 20 19 4 19v8h-5v-8h-5v8h-5v-8h-8l2-7h4V-13h-5Zm13 7v9C9-4 9-13-5-13Zm0 15v10C12 12 12 2-5 2Z"/>
+      </g>
+    </g>
+  </g>
+  <use xlink:href="#wallet" x="593" y="79"/><use xlink:href="#wallet" x="593" y="222"/><use xlink:href="#wallet" x="593" y="365"/>
+  <use xlink:href="#coin" x="550" y="119"/><use xlink:href="#coin" x="550" y="110"/><use xlink:href="#coin" x="550" y="101"/>
+  <use xlink:href="#coin" x="550" y="262"/><use xlink:href="#coin" x="550" y="253"/>
+  <use xlink:href="#coin" x="550" y="405"/>
+  </g>
+</svg>
