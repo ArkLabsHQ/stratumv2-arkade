@@ -1,8 +1,13 @@
 # Stratum V2 × Arkade
 
-A regtest demo for pools already using Stratum V2. Keep the reference pool in charge of mining. Add Arkade to track work offchain and let each miner claim their part of one block reward.
+Two payout options for pools already using Stratum V2. Both run the unmodified Stratum Reference Implementation (SRI) on Bitcoin regtest. A TypeScript adapter sends proofs of work to Arkade.
 
-**[Play the five-step demo](https://arklabshq.github.io/stratumv2-arkade/#demo)** · [Inspect a completed run](https://arklabshq.github.io/stratumv2-arkade/reports/pool.html) · [Read the contracts](https://arklabshq.github.io/stratumv2-arkade/#contracts)
+| Choose a payout model | Where the sats come from | When miners get paid | Run locally |
+| --- | --- | --- | --- |
+| [Block reward](https://arklabshq.github.io/stratumv2-arkade/#demo) | One shared coinbase output | After maturity, each miner claims a proportion of the reward | `npm run demo` |
+| [Pay per share](https://arklabshq.github.io/stratumv2-arkade/?payout=reserve#demo) | An Arkade balance funded by the pool | Each eligible proof pays a fixed amount, even if no block is found | `npm run demo:reserve` |
+
+[Block reward report](https://arklabshq.github.io/stratumv2-arkade/reports/pool.html) · [Pay per share report](https://arklabshq.github.io/stratumv2-arkade/reports/reserve.html) · [Arkade Script contracts](https://arklabshq.github.io/stratumv2-arkade/#contracts)
 
 ## Run the experiment
 
@@ -14,13 +19,23 @@ cd stratumv2-arkade
 npm run demo
 ```
 
-The first run installs the locked dependencies, builds the reference applications and starts a private Bitcoin regtest. The dashboard opens automatically. If you’re running headless, use `npm run demo -- --no-browser` and open the printed loopback URL while it runs.
+For pay per share, use `npm run demo:reserve` on the last line. The first run installs the locked dependencies, builds the reference applications and starts a private Bitcoin regtest. The dashboard opens automatically. If you’re running headless, append `-- --no-browser` to either command and open the printed loopback URL while it runs.
 
-Select any miner to inspect their split and claim. When the run finishes, the services stop and the dashboard remains available as `report.html` in the printed `run/offline-…` directory. Docker retains the stopped project and volumes. The demo supplies the rigs, test keys and regtest funds.
+Select a miner to inspect their payment. When the run finishes, the services stop and the dashboard remains available as `report.html` in the printed `run/offline-…` directory. Docker retains the stopped project and volumes. The demo supplies the rigs, test keys and regtest funds.
 
-**Try a different split** with `npm run demo -- --work 2 3 2`. Each number sets one rig’s scoring shares, from 1 to 32. The default is `3 2 1`.
+**Try a different block reward split** with `npm run demo -- --work 2 3 2`. Each number sets one rig’s scoring shares, from 1 to 32. The default is `3 2 1`.
 
-## Follow one payout
+## Pay per share from a reserve
+
+1. **Assign jobs.** Two simulated rigs get fresh jobs from the reference pool. The pool keeps its normal coinbase address. Before hashing, the [adapter](src/reserve.ts) commits each job’s header prefix and miner payout address to one of two slots.
+2. **Fund once.** The pool sends **20,000 sats** from its regtest Arkade balance to [ReserveLedger.ark](ReserveLedger.ark). The rate is fixed at **1,000 sats per eligible share**.
+3. **Pay as shares arrive.** The adapter submits each share to SRI and relays the proof to Arkade. The contract checks the work, beneficiary and unused slot. The operator signs the transaction that pays the miner and returns the change to the same contract. No pool signature or SRI receipt is required by the contract after funding.
+
+In the [saved run](evidence/reserve), SRI accepted two non-winning shares. The indexer reported two spendable miner VTXOs. The reserve went from **20,000 → 19,000 → 18,000 sats**. Bitcoin’s chain tip and mempool stayed unchanged during funding and payments.
+
+The pool chooses eligible jobs and funds them up front. A miner with the job proof can relay it directly. The demo uses a single adapter. Its fixed regtest rule accepts non-winning shares whose header hash has a high byte from 128 through 191. It spends the reserve sequentially and leaves 18,000 sats in the contract after both slots are used. The separate five-block exit leaf uses the regtest delegate key. A running pool would need proof distribution, concurrent claim handling, replenishment and a way to rotate jobs. The separate 100-miner experiment tests block rewards.
+
+## Split one block reward
 
 1. **Connect.** Three simulated rigs each use an unmodified `translator_sv2` to open a separate channel to one `pool_sv2`. The reference pool gets its template from Bitcoin Core over IPC.
 2. **Credit shares.** The TypeScript adapter observes upstream acceptance and relays the same work to [ShareLedger.ark](ShareLedger.ark) through the [Arkade TypeScript SDK](src/share-ledger.ts). The contract checks a miner’s eligible job, header and unused slot. Six credits close the window. Funding and updating the ledger add **zero Bitcoin transactions**.
@@ -39,22 +54,25 @@ The [recorded run](evidence/pool) mined **1,250,000,000 sats** and spent **2,000
 
 ## Where it fits in a pool
 
-The default path builds `pool_sv2` and `translator_sv2` from [sv2-apps at 499b92f4](https://github.com/stratum-mining/sv2-apps/tree/499b92f4b06e2c1f243f9a44dbe4a76a56ac9f45) with the upstream lockfile. [The runner](src/sri-runtime.ts) supplies the pool configuration and translator identities. [The adapter](src/sri-pool.ts) coordinates scoring, verifies the ledger and changes payout jobs. It uses standard SRI messages and requires no peer-to-peer share network or Bitcoin consensus change.
+Both demos build `pool_sv2` and `translator_sv2` from [sv2-apps at 499b92f4](https://github.com/stratum-mining/sv2-apps/tree/499b92f4b06e2c1f243f9a44dbe4a76a56ac9f45) with the upstream lockfile. [The runner](src/sri-runtime.ts) supplies the pool configuration and translator identities. [The adapter](src/sri-pool.ts) coordinates scoring, verifies the ledger and changes payout jobs. It uses standard SRI messages and requires no peer-to-peer share network or Bitcoin consensus change.
 
-The [worker checks](src/sri-round.ts) connect the Arkade ledger to the Bitcoin payout. Bitcoin enforces coinbase maturity and the Taproot spend. Arkade enforces the share and claim rules. The pool holds no payout key. The delegate and operator participate in boarding and claims. The independent withdrawal starts from a miner’s **already claimed** balance.
+In block reward mode, the [worker checks](src/sri-round.ts) connect the Arkade ledger to the Bitcoin payout. Bitcoin enforces coinbase maturity and the Taproot spend. Arkade enforces the share and claim rules. The pool holds no payout key. The delegate and operator participate in boarding and claims. The independent withdrawal starts from a miner’s **already claimed** balance.
 
-This is one fixed-difficulty window with 96 eligible job slots, a frozen template and three simulated rigs on one host. The fixture selects non-winning shares first and a winning job after the payout check. A continuous deployment would need job and proof distribution, difficulty weighting, channel rotation, renewal and reorg handling.
+The block demo uses one fixed-difficulty window with 96 eligible job slots, a frozen template and three simulated rigs on one host. The fixture selects non-winning shares first and a winning job after the payout check. A continuous deployment would need job and proof distribution, difficulty weighting, channel rotation, renewal and reorg handling.
 
 ## Check the records
 
-To verify the checked-in run without mining, use
+To replay both saved runs without mining, use
 
 ```sh
 npm ci --ignore-scripts
 npm run verify:pool
+npm run verify:reserve
 ```
 
-[The verifier](src/sri-verify.ts) reads the underlying jobs, SRI acknowledgements, ledger transitions, Bitcoin headers, batch and miner claims. It builds the Arkade Script verifier with local Go or Docker. Set `ARKADE_VM_BUILD=docker` to force the Docker build. To check a fresh run, pass its printed folder to `node src/sri-verify.ts`.
+The [reserve verifier](src/reserve-verify.ts) checks both jobs and replays the two signed payments. To check a fresh run, pass its printed `reserve.json` path to `node src/reserve-verify.ts`.
+
+The [block reward verifier](src/sri-verify.ts) reads the underlying jobs, SRI acknowledgements, ledger transitions, Bitcoin headers, batch and miner claims. It builds the Arkade Script verifier with local Go or Docker. Set `ARKADE_VM_BUILD=docker` to force the Docker build. To check a fresh run, pass its printed folder to `node src/sri-verify.ts`.
 
 <details>
 <summary>Recovery, other experiments and development commands</summary>

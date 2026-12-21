@@ -1,0 +1,41 @@
+2026-12-21T15:08:26.879876Z  INFO pool_sv2::pool_runtime: No [jds] config — Job Declaration not available
+2026-12-21T15:08:26.880371Z  INFO pool_sv2::pool_runtime: Using Bitcoin Core IPC socket at: /data/regtest/node.sock
+2026-12-21T15:08:26.884751Z  INFO pool_sv2::channel_manager: past-jobs retention cap: using channels_sv2 default
+2026-12-21T15:08:26.884996Z  INFO pool_sv2::pool_runtime: Initializing monitoring server on http://0.0.0.0:9090
+2026-12-21T15:08:26.887216Z  INFO stratum_apps::monitoring::http_server: Starting monitoring server on http://0.0.0.0:9090
+2026-12-21T15:08:26.887275Z  INFO stratum_apps::monitoring::http_server: Cache refresh interval: 1s
+2026-12-21T15:08:26.887785Z  INFO pool_sv2::channel_manager: Starting downstream server at 0.0.0.0:33333
+2026-12-21T15:08:26.888176Z  INFO pool_sv2::channel_manager: Starting vardiff loop for downstreams
+2026-12-21T15:08:26.888289Z  INFO pool_sv2::channel_manager: Vardiff update cycle complete
+2026-12-21T15:08:26.888641Z  INFO bitcoin_core_sv2::unix_capnp::version: Bitcoin Core is older than v32, asking for its Mining interface
+2026-12-21T15:08:26.889438Z  INFO pool_sv2::channel_manager: Noise server certificate loaded (not_valid_after is unix time) static_public_key=9buqwX4HkB363tadxotznCyJ27J4nGiFXVAqcnsV2zwU7umDt2p not_valid_after=4294967295
+2026-12-21T15:08:26.889849Z  INFO pool_sv2::pool_runtime: Spawning status listener task...
+2026-12-21T15:08:26.890109Z  WARN pool_sv2::channel_manager: Waiting for initial template and prevhash from Template Provider...
+2026-12-21T15:08:26.890180Z  WARN pool_sv2::channel_manager: Is the Bitcoin node undergoing IBD?
+2026-12-21T15:08:26.890829Z  INFO bitcoin_core_sv2::unix_capnp::version: Bitcoin Core v31 detected over IPC
+2026-12-21T15:08:26.890974Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: Creating new BitcoinCoreSv2TDP via IPC over UNIX socket: /data/regtest/node.sock
+2026-12-21T15:08:26.891219Z  INFO bitcoin_core_sv2::unix_capnp: Bitcoin Core IPC socket is served by uid 999
+2026-12-21T15:08:26.895154Z  INFO stratum_apps::monitoring::http_server: Swagger UI available at http://0.0.0.0:9090/swagger-ui
+2026-12-21T15:08:26.895275Z  INFO stratum_apps::monitoring::http_server: Prometheus metrics available at http://0.0.0.0:9090/metrics
+2026-12-21T15:08:26.895460Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: IPC execution thread client successfully created.
+2026-12-21T15:08:26.896683Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: IPC mining client successfully created.
+2026-12-21T15:08:26.896753Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: Templates retained at one chain tip max_same_tip_templates=17
+2026-12-21T15:08:26.897176Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: Waiting for first CoinbaseOutputConstraints message
+2026-12-21T15:08:26.897390Z  INFO bitcoin_core_sv2::unix_capnp::v31x::template_distribution_protocol: Received: CoinbaseOutputConstraints { coinbase_output_max_additional_size: 86, coinbase_output_max_additional_sigops: 4 }
+2026-12-21T15:08:26.905505Z  INFO pool_sv2::channel_manager::template_distribution_message_handler: Received: NewTemplate(template_id: 0, future_template: true, version: 0x30000000, coinbase_tx_version: 0x00000002, coinbase_prefix: B0255(022d01), coinbase_tx_input_sequence: 0xfffffffe, coinbase_tx_value_remaining: 1250000000, coinbase_tx_outputs_count: 1, coinbase_tx_outputs: B064K(0000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf9), coinbase_tx_locktime: 300, merkle_path: Seq0255<len=0: [])
+2026-12-21T15:08:26.905932Z  INFO pool_sv2::channel_manager::template_distribution_message_handler: Received: SetNewPrevHash { template_id: 0, prev_hash: U256(1a7b0f44e29c62a5e3b51cf0053483615ace967c0d28063c4870af0dc7eccd39), ntime_start: 1797865706, n_bits: 0x207fffff, target: U256(7fffff0000000000000000000000000000000000000000000000000000000000) }
+2026-12-21T15:08:27.892175Z  INFO pool_sv2::channel_manager: Required template data received, ready to accept connections
+2026-12-21T15:08:29.085279Z  INFO pool_sv2::channel_manager: New downstream connection socket_address=10.218.20.19:32854
+2026-12-21T15:08:29.093568Z  INFO pool_sv2::downstream::common_message_handler: Received `SetupConnection`: min_version=2, max_version=2, flags=100
+2026-12-21T15:08:29.247912Z  INFO pool_sv2::channel_manager::mining_message_handler: Received OpenExtendedMiningChannel: OpenExtendedMiningChannel(request_id: 1, user_identity: sri/solo/bcrt1pydgkrfpg8apj52ehppkqlll58gsks4klhr7vp8m2lk5cfy46m8sqvpamnn/4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67, nominal_hash_rate: 0.01, max_target: U256(ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff), min_extranonce_size: 16)
+2026-12-21T15:08:29.248931Z  INFO pool_sv2::channel_manager::mining_message_handler: Sending OpenExtendedMiningChannel.Success (downstream_id: 1): OpenExtendedMiningChannelSuccess(request_id: 1, channel_id: 2, target: U256(ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff), extranonce_size: 16, extranonce_prefix: B032(01000000), group_channel_id: 1)
+2026-12-21T15:08:31.106859Z  INFO pool_sv2::channel_manager: New downstream connection socket_address=10.218.20.20:49178
+2026-12-21T15:08:31.111685Z  INFO pool_sv2::downstream::common_message_handler: Received `SetupConnection`: min_version=2, max_version=2, flags=100
+2026-12-21T15:08:31.596308Z  INFO pool_sv2::channel_manager::mining_message_handler: Received OpenExtendedMiningChannel: OpenExtendedMiningChannel(request_id: 1, user_identity: sri/solo/bcrt1pydgkrfpg8apj52ehppkqlll58gsks4klhr7vp8m2lk5cfy46m8sqvpamnn/b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273, nominal_hash_rate: 0.01, max_target: U256(ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff), min_extranonce_size: 16)
+2026-12-21T15:08:31.596576Z  INFO pool_sv2::channel_manager::mining_message_handler: Sending OpenExtendedMiningChannel.Success (downstream_id: 2): OpenExtendedMiningChannelSuccess(request_id: 1, channel_id: 2, target: U256(ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff), extranonce_size: 16, extranonce_prefix: B032(01000001), group_channel_id: 1)
+2026-12-21T15:08:32.962619Z  INFO pool_sv2::channel_manager::mining_message_handler: Received SubmitSharesExtended: SubmitSharesExtended(channel_id=2, sequence_number=1, job_id=1, nonce=0x00000002, ntime=1797865706, version=0x30000000, extranonce=B032(6d86985c7b1edbfb107c66e97450af9c))
+2026-12-21T15:08:32.963199Z  INFO pool_sv2::channel_manager::mining_message_handler: SubmitSharesExtended: SubmitSharesSuccess(channel_id=2, last_sequence_number=1, new_submits_accepted_count=1, new_shares_sum=0) ✅
+2026-12-21T15:08:34.628707Z  INFO pool_sv2::channel_manager::mining_message_handler: Received SubmitSharesExtended: SubmitSharesExtended(channel_id=2, sequence_number=1, job_id=1, nonce=0x00000003, ntime=1797865706, version=0x30000000, extranonce=B032(a9bd04108fac8e97ad10f6a47db633b6))
+2026-12-21T15:08:34.629002Z  INFO pool_sv2::channel_manager::mining_message_handler: SubmitSharesExtended: SubmitSharesSuccess(channel_id=2, last_sequence_number=1, new_submits_accepted_count=1, new_shares_sum=0) ✅
+2026-12-21T15:08:36.201717Z  INFO pool_sv2::channel_manager::mining_message_handler: Received Close Channel: CloseChannel(channel_id: 2, reason_code: downstream disconnected)
+2026-12-21T15:08:36.201952Z  INFO pool_sv2::channel_manager::mining_message_handler: Received Close Channel: CloseChannel(channel_id: 2, reason_code: downstream disconnected)

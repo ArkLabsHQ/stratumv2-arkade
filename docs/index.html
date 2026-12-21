@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Stratum V2 × Arkade · Mining pool payouts</title>
-  <meta name="description" content="Follow six shares through the Stratum V2 reference pool, one Bitcoin reward and three miner payouts on Arkade. Replay the capture or run the pool on regtest.">
+  <meta name="description" content="Compare two payout models for Stratum V2 pools. Split a Bitcoin block reward or pay miners from a prefunded Arkade reserve. Replay both regtest runs.">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pool.css">
   <script defer src="data.js"></script>
@@ -45,8 +45,16 @@
     <section class="wrap hero" aria-labelledby="headline">
       <div>
         <p class="network"><i></i> Bitcoin regtest</p>
-        <h1 id="headline">One block reward.<br>Every miner paid.</h1>
-        <p class="intro">Keep your Stratum V2 pool. Arkade records shares offchain and lets each miner claim their share of a single Bitcoin output.</p>
+        <h1 id="headline">One pool.<br>Two ways to pay.</h1>
+        <p class="intro">Keep your Stratum V2 pool. Choose how you pay miners through Arkade.</p>
+        <div class="choices" role="group" aria-label="Payout model">
+          <button type="button" data-model="block" aria-pressed="true">
+            <strong>Block reward</strong>Split a mature reward in proportion to work.
+          </button>
+          <button type="button" data-model="reserve" aria-pressed="false">
+            <strong>Pay per share</strong>Fund a reserve and pay a fixed rate per share.
+          </button>
+        </div>
         <div class="actions">
           <a id="watch" class="button primary" href="#demo"><svg><use href="#play"/></svg>Play the demo</a>
           <a class="button" href="#run"><svg><use href="#terminal"/></svg>Run locally</a>
@@ -60,7 +68,10 @@
     <section class="wrap" id="demo" aria-label="Recorded payout walkthrough">
       <div class="player">
         <div class="toolbar">
-          <h2>From shares to payouts</h2>
+          <div class="model-switch" role="group" aria-label="Payout model">
+            <button type="button" data-model="block" aria-pressed="true">Block reward</button>
+            <button type="button" data-model="reserve" aria-pressed="false">Pay per share</button>
+          </div>
           <span class="replay">Regtest replay</span>
           <div class="controls">
             <button type="button" id="back" aria-label="Previous step"><svg><use href="#next"/></svg></button>
@@ -89,8 +100,8 @@
           </div>
         </div>
         <div class="foot">
-          <a href="reports/pool.html">Inspect the recorded run <svg><use href="#external"/></svg></a>
-          <a href="lab.html#hundred-miners">Explore the 100-miner test <svg><use href="#external"/></svg></a>
+          <a id="report" href="reports/pool.html">Inspect the recorded run <svg><use href="#external"/></svg></a>
+          <a id="scale" href="lab.html#hundred-miners">Explore the 100-miner test <svg><use href="#external"/></svg></a>
         </div>
       </div>
       <noscript>JavaScript is required for playback. <a href="https://github.com/ArkLabsHQ/stratumv2-arkade#readme">Read the walkthrough on GitHub.</a></noscript>
@@ -98,16 +109,16 @@
     <section class="wrap section" id="integration">
       <div class="section-title">
         <h2>Where Arkade fits</h2>
-        <p>The <a href="https://github.com/stratum-mining/sv2-apps/tree/499b92f4b06e2c1f243f9a44dbe4a76a56ac9f45">Stratum Reference Implementation</a> (SRI) still delivers jobs, accepts shares and submits the block. The demo adds a TypeScript adapter beside it.</p>
+        <p>The <a href="https://github.com/stratum-mining/sv2-apps/tree/499b92f4b06e2c1f243f9a44dbe4a76a56ac9f45">Stratum Reference Implementation</a> (SRI) still delivers jobs, accepts shares and submits any blocks it finds. The demo adds a TypeScript adapter beside it.</p>
       </div>
       <dl class="layers">
-        <div><dt>Mining</dt><dd><strong>Keep the reference pool and translators.</strong> Three simulated rigs use SRI translators to open separate Stratum V2 channels. The adapter checks each upstream acknowledgement and sends the work proof to Arkade.</dd></div>
-        <div><dt>Payout selection</dt><dd><strong>Give workers a split they can check.</strong> The adapter builds a Taproot payout script from the credited shares. Workers reopen channels with SRI’s solo payout address and check the new job against that script before hashing.</dd></div>
-        <div><dt>Settlement</dt><dd><strong>Let miners claim separately.</strong> Once the reward matures, the delegate and Arkade operator sign the boarding transaction. Each miner authorizes their own amount and destination. The pool holds no payout key.</dd></div>
+        <div><dt>Both models</dt><dd><strong>Keep the reference pool and translators.</strong> Each simulated rig gets its own Stratum V2 channel. The adapter reconstructs the work from the job and the miner’s submission. Arkade checks the proof of work offchain.</dd></div>
+        <div><dt>Block reward</dt><dd><strong>Miners share the proceeds of a block.</strong> Workers check the agreed split in the next job’s coinbase output before hashing. After 100 blocks, the delegate and Arkade operator board the reward. Miners can then claim independently.</dd></div>
+        <div><dt>Pay per share</dt><dd><strong>The pool pays for work as it arrives.</strong> The pool keeps its usual coinbase address and funds a separate Arkade balance. Each eligible job fixes a miner’s address and a rate up front. A valid proof pays that miner once, even if the pool finds no block.</dd></div>
       </dl>
       <details>
         <summary>Which Stratum V2 settings does the demo use?</summary>
-        <p>Each rig gets its own translator and channel. For the payout job, all three translators use the same Bitcoin address. The last part of the identity tells the adapter which miner submitted the work.</p>
+        <p>Each rig gets its own translator and channel. For the block reward, all three translators use the same payout address. The reserve demo uses two translators and the pool’s own address. The last part of the identity tells the adapter which miner submitted the work.</p>
         <pre tabindex="0" aria-label="Selected translator settings"><code>verify_payout = true
 aggregate_channels = false
 
@@ -117,7 +128,7 @@ user_identity = "sri/solo/&lt;shared-regtest-address&gt;/&lt;miner-public-key&gt
       </details>
       <details>
         <summary>What would change for a running pool?</summary>
-        <p>This proof of concept uses a frozen template, fixed difficulty and two sets of channels. A continuous pool would need to rotate jobs, adjust share weights, distribute proofs and handle chain reorganizations. The demo runs all three miners on one host. It uses standard SRI messages and requires no peer-to-peer share network.</p>
+        <p>Both demos run on one host with fixed difficulty and a frozen template. A running pool would rotate jobs, distribute proofs and handle chain reorganizations. The block demo uses a second set of channels to commit the split. The reserve demo covers two jobs. A running reserve would need to handle simultaneous claims, replenish funds and roll unused sats into new jobs.</p>
       </details>
     </section>
     <section class="wrap section" id="contracts">
@@ -130,6 +141,7 @@ user_identity = "sri/solo/&lt;shared-regtest-address&gt;/&lt;miner-public-key&gt
           <button data-contract="share-ledger"><strong>Credit valid work</strong>ShareLedger.ark</button>
           <button data-contract="claim-board"><strong>Board the exact reward</strong>ClaimBoard.ark</button>
           <button data-contract="claims"><strong>Pay a miner once</strong>Claims.ark</button>
+          <button data-contract="reserve"><strong>Pay from the reserve</strong>ReserveLedger.ark</button>
         </div>
         <div class="editor">
           <div><a id="file" href="lab.html#contracts"></a><button type="button" data-copy="code"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
@@ -142,18 +154,26 @@ user_identity = "sri/solo/&lt;shared-regtest-address&gt;/&lt;miner-public-key&gt
       <div>
         <h2>Run your own pool</h2>
         <p>Use Node.js 24+ with npm, Git, tar and Docker with Compose and BuildKit for Linux amd64. The first run downloads the pinned software and builds the images.</p>
-        <p>The dashboard opens in your browser. Watch all three miners claim, then open the saved report after the services stop.</p>
+        <p id="instructions"></p>
       </div>
       <div>
+        <div class="model-switch" role="group" aria-label="Payout model">
+          <button type="button" data-model="block" aria-pressed="true">Block reward</button>
+          <button type="button" data-model="reserve" aria-pressed="false">Pay per share</button>
+        </div>
         <div class="terminal">
           <div><span>Terminal</span><button type="button" data-copy="commands"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
           <pre tabindex="0"><code id="commands">git clone https://github.com/ArkLabsHQ/stratumv2-arkade.git
 cd stratumv2-arkade
-npm run demo</code></pre>
+<span id="command">npm run demo</span></code></pre>
         </div>
-        <details>
+        <details id="block-options">
           <summary>Change the split or run without a browser</summary>
           <p>Try <code>npm run demo -- --work 2 3 2 --no-browser</code> for a seven-share window. Each rig can submit 1 to 32 shares. Open <code>report.html</code> in the printed run folder.</p>
+        </details>
+        <details id="reserve-options" hidden>
+          <summary>Run without a browser or verify the payments</summary>
+          <p>Use <code>npm run demo:reserve -- --no-browser</code> and open <code>report.html</code> in the printed run folder. To replay the bundled payments, run <code>npm run verify:reserve</code>.</p>
         </details>
       </div>
     </section>

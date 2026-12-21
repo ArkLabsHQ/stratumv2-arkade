@@ -1,0 +1,75 @@
+{
+  "phase": "complete",
+  "mode": "reserve",
+  "slots": 2,
+  "detail": "Both miners received 1,000 sats. The reserve holds 18,000 sats.",
+  "version": "499b92f4",
+  "pool": "127.0.0.1:57127",
+  "translator": "127.0.0.1:57131, 127.0.0.1:57133",
+  "height": null,
+  "tip": 300,
+  "reward": null,
+  "fee": 0,
+  "root": "b11918646f5dd55335f201f89fd6738faf15d5c7ce06b356593963cb89559e83",
+  "coinbase": "",
+  "batch": "",
+  "events": [
+    "Preparing Bitcoin Core and the pinned Stratum reference applications.",
+    "Building the Arkade Script verifier.",
+    "Starting the isolated Bitcoin Core and Arkade operator.",
+    "Funding the regtest operator and synchronizing the indexer.",
+    "Two rigs received jobs from the reference pool.",
+    "The pool funded 20,000 sats. Each job locks in a 1,000-sat payout.",
+    "SRI accepted the share from Rig 01.",
+    "Rig 01 received 1,000 sats in a miner-owned VTXO.",
+    "SRI accepted the share from Rig 02.",
+    "Rig 02 received 1,000 sats in a miner-owned VTXO.",
+    "Both shares were paid before a block was found.",
+    "Both miners received 1,000 sats. The reserve holds 18,000 sats."
+  ],
+  "checks": [
+    {
+      "name": "Two Stratum V2 channels",
+      "pass": true
+    },
+    {
+      "name": "Funded reserve and two committed destinations",
+      "pass": true
+    },
+    {
+      "name": "Rig 01 payout and reserve change",
+      "pass": true
+    },
+    {
+      "name": "Rig 02 payout and reserve change",
+      "pass": true
+    },
+    {
+      "name": "Unchanged Bitcoin tip and mempool",
+      "pass": true
+    },
+    {
+      "name": "Independent transcript replay",
+      "pass": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "Rig 01",
+      "key": "4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67",
+      "shares": 1,
+      "amount": 1000,
+      "claim": "20a0205299f051cf168cb7ee3e20ae30f18c4baacb8f85e284cd6dbae03b1dd4"
+    },
+    {
+      "name": "Rig 02",
+      "key": "b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273",
+      "shares": 1,
+      "amount": 1000,
+      "claim": "bbae7d2324d203ad77e761a83e719da36dfe6b401b6f7fe9d7a6610082053111"
+    }
+  ],
+  "balance": 18000,
+  "funding": "a6af4c19a9db2135ea66bf196421a83b3ce45f555bad8317f25402d5787fd50e",
+  "extraBitcoinTxs": 0
+}

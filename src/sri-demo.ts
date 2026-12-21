@@ -14,12 +14,14 @@ import { captureChain } from './sri-chain.ts';
 import { build, createProject, APP_REV, FILES } from './sri-runtime.ts';
 import { KEYS, NAMES } from './sri-round.ts';
 import { runRound, type PoolMode } from './sri-pool.ts';
-import { verify } from './sri-verify.ts';
+import { runReserve } from './reserve.ts';
+import { verifyReserve } from './reserve-verify.ts';
+import { corroborateReserve, verify } from './sri-verify.ts';
 import { settings, stack } from './stack.ts';
 import { check, isMain, readJson, saveJson } from './util.ts';
 import type { AnyRecord } from './util.ts';
 
-type DemoOptions = { mode: PoolMode; noBrowser: boolean; work: number[] };
+type DemoOptions = { mode: PoolMode | 'reserve'; noBrowser: boolean; work: number[] };
 
 type Report = (phase: string, detail: string, data?: AnyRecord) => void;
 
@@ -30,7 +32,8 @@ class Dashboard {
   url = '';
 
   constructor(args: DemoOptions) {
-    this.html = readFileSync(join(FILES, 'dashboard.html'), 'utf8');
+    const reserve = args.mode === 'reserve';
+    this.html = readFileSync(join(FILES, reserve ? 'reserve.html' : 'dashboard.html'), 'utf8');
     this.state = {
       phase: 'starting',
       mode: args.mode,
@@ -42,13 +45,13 @@ class Dashboard {
       height: null,
       tip: null,
       reward: null,
-      fee: FEE,
+      fee: reserve ? 0 : FEE,
       root: '',
       coinbase: '',
       batch: '',
       events: [],
       checks: [],
-      rows: NAMES.map((name, i) => ({
+      rows: NAMES.slice(0, args.work.length).map((name, i) => ({
         name, key: KEYS[i], shares: 0, amount: null, claim: '',
       })),
     };
@@ -169,19 +172,29 @@ export async function run(args: DemoOptions): Promise<void> {
     const lab = await Lab.open(folder);
     page.update('starting', 'Funding the regtest operator and synchronizing the indexer.');
     await lab.advance(300);
-    const record = await runRound(lab, folder, args.work, page.update.bind(page), args.mode);
-    await settle(lab, record, page.update.bind(page), args.mode === 'direct');
-    await captureChain(lab.folder, Number(settings(folder).BITCOIN_RPC_PORT));
-    page.update('claiming', 'Checking the saved jobs, share proofs and payments against Bitcoin and Arkade.');
-    verify(lab.folder);
-    page.update('complete',
-      `All three miners claimed their payouts. ${page.state.withdrawnBy} also withdrew on Bitcoin regtest.`,
-      { passed: 'Independent transcript replay' });
+    if (args.mode === 'reserve') {
+      const record = await runReserve(lab, folder, page.update.bind(page));
+      corroborateReserve(lab.folder, record);
+      verifyReserve(record);
+      page.update('complete', 'Both miners received 1,000 sats. The reserve holds 18,000 sats.', {
+        passed: 'Independent transcript replay',
+      });
+    } else {
+      const record = await runRound(lab, folder, args.work, page.update.bind(page), args.mode);
+      await settle(lab, record, page.update.bind(page), args.mode === 'direct');
+      await captureChain(lab.folder, Number(settings(folder).BITCOIN_RPC_PORT));
+      page.update('claiming', 'Checking the saved jobs, share proofs and payments against Bitcoin and Arkade.');
+      verify(lab.folder);
+      page.update('complete',
+        `All three miners claimed their payouts. ${page.state.withdrawnBy} also withdrew on Bitcoin regtest.`,
+        { passed: 'Independent transcript replay' });
+    }
     saveJson(join(lab.folder, 'state.json'), page.state);
     const report = join(lab.folder, 'report.html');
     writeFileSync(report, page.render(), 'utf8');
     console.log('Saved report', report);
-    console.log('Verify with node src/sri-verify.ts', lab.folder);
+    if (args.mode === 'reserve') console.log('Verify with node src/reserve-verify.ts', join(lab.folder, 'reserve.json'));
+    else console.log('Verify with node src/sri-verify.ts', lab.folder);
   } catch (err: any) {
     page.update('error', String(err.message).slice(0, 280));
     throw err;
@@ -198,11 +211,13 @@ export async function run(args: DemoOptions): Promise<void> {
 export function parseCli(): DemoOptions {
   let receipts = false;
   let dropShare = false;
+  let reserve = false;
   let noBrowser = false;
   let work = [3, 2, 1];
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--drop-share') dropShare = true;
+    else if (args[i] === '--reserve') reserve = true;
     else if (args[i] === '--receipts') receipts = true;
     else if (args[i] === '--no-browser') noBrowser = true;
     else if (args[i] === '--work') {
@@ -215,7 +230,11 @@ export function parseCli(): DemoOptions {
       throw new Error('unknown argument: ' + args[i]);
     }
   }
-  check(!receipts || !dropShare, 'choose either --receipts or --drop-share');
+  check([receipts, dropShare, reserve].filter(Boolean).length <= 1, 'choose one payout experiment');
+  if (reserve) {
+    check(!args.includes('--work'), 'the reserve demo uses one fixed job per rig');
+    return { mode: 'reserve', noBrowser, work: [1, 1] };
+  }
   return { mode: dropShare ? 'direct' : receipts ? 'receipts' : 'ledger', noBrowser, work };
 }
 

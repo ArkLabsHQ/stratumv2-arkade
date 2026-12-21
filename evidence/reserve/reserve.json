@@ -1,0 +1,223 @@
+{
+  "revision": "499b92f4b06e2c1f243f9a44dbe4a76a56ac9f45",
+  "info": {
+    "version": "v0.9.27",
+    "operator": "e35799157be4b37565bb5afe4d04e6a0fa0a4b6a4f4e48b0d904685d253cdbdb",
+    "delegate": "bbb6ef1525b49e07fb7099bbac4518898bfd296029b7b98300d8ade16627947d",
+    "fees": {
+      "intentFee": {
+        "offchainInput": "amount * 0.01",
+        "offchainOutput": "0.0",
+        "onchainInput": "2000.0",
+        "onchainOutput": "250.0"
+      },
+      "txFeeRate": "0"
+    },
+    "boardingExitDelay": "180",
+    "unilateralExitDelay": "5"
+  },
+  "template": {
+    "capabilities": [
+      "proposal"
+    ],
+    "version": 805306368,
+    "rules": [
+      "csv",
+      "!segwit",
+      "taproot"
+    ],
+    "vbavailable": {
+      "testdummy": 28
+    },
+    "vbrequired": 0,
+    "previousblockhash": "1a7b0f44e29c62a5e3b51cf0053483615ace967c0d28063c4870af0dc7eccd39",
+    "transactions": [],
+    "coinbaseaux": {},
+    "coinbasevalue": 1250000000,
+    "longpollid": "1a7b0f44e29c62a5e3b51cf0053483615ace967c0d28063c4870af0dc7eccd39347",
+    "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+    "mintime": 1797865706,
+    "mutable": [
+      "time",
+      "transactions",
+      "prevblock"
+    ],
+    "noncerange": "00000000ffffffff",
+    "sigoplimit": 80000,
+    "sizelimit": 4000000,
+    "weightlimit": 4000000,
+    "curtime": 1797865706,
+    "bits": "207fffff",
+    "height": 301,
+    "default_witness_commitment": "6a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf9"
+  },
+  "poolScript": "5120235161a4283f432a2b37086c0ffff43a216856dfb8fcc09f6afda98492bad9e0",
+  "seed": "6f96f9def12fbbc19762b6a659a602371418e559054b1985944353145239bf23",
+  "scoring": [
+    {
+      "key": "4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67",
+      "job": {
+        "extra1": "01000000",
+        "size": 16,
+        "difficulty": 2.3282709094019083e-10,
+        "notify": [
+          "1",
+          "c7eccd394870af0d0d28063c5ace967c05348361e3b51cf0e29c62a51a7b0f44",
+          "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff31022d01185376322f5352492041726b61646520526567746573742f2f14",
+          "feffffff02807c814a00000000225120235161a4283f432a2b37086c0ffff43a216856dfb8fcc09f6afda98492bad9e00000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf92c010000",
+          [],
+          "30000000",
+          "207fffff",
+          "6b2940ea",
+          true
+        ]
+      },
+      "solution": {
+        "extra2": "6d86985c7b1edbfb107c66e97450af9c",
+        "ntime": "6b2940ea",
+        "nonce": "00000002"
+      },
+      "response": {
+        "id": 3,
+        "result": true,
+        "error": null
+      },
+      "work": {
+        "header": "0000003039cdecc70daf70483c06280d7c96ce5a61833405f01cb5e3a5629ce2440f7b1a2eda6ef6cef6eee761c8750095817dab008cf56f53f720bbf89d2c39b5c365baea40296bffff7f2002000000",
+        "hash": "bc1b22cb613b33c59f137a16b2a8d9499e7cb499e2388a96815ffca861f51dd4",
+        "coinbase": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff31022d01185376322f5352492041726b61646520526567746573742f2f14010000006d86985c7b1edbfb107c66e97450af9cfeffffff02807c814a00000000225120235161a4283f432a2b37086c0ffff43a216856dfb8fcc09f6afda98492bad9e00000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf92c010000",
+        "txid": "ba65c3b5392c9df8bb20f7536ff58c00ab7d81950075c861e7eef6cef66eda2e"
+      },
+      "channel": {
+        "channel_id": 2,
+        "user_identity": "sri/solo/bcrt1pydgkrfpg8apj52ehppkqlll58gsks4klhr7vp8m2lk5cfy46m8sqvpamnn/4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67",
+        "nominal_hashrate": 0.01,
+        "stable_hashrate": false,
+        "target_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "requested_max_target_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "extranonce_prefix_hex": "01000000",
+        "full_extranonce_size": 20,
+        "rollable_extranonce_size": 16,
+        "expected_shares_per_minute": 6,
+        "shares_accepted": 1,
+        "shares_rejected": 0,
+        "shares_rejected_by_reason": {},
+        "share_work_sum": 2.3282709094019083e-10,
+        "last_share_sequence_number": 1,
+        "best_diff": 3.168624891543611e-10,
+        "last_batch_accepted": 1,
+        "last_batch_work_sum": 0,
+        "share_batch_size": 1,
+        "blocks_found": 0,
+        "client_id": 1
+      }
+    },
+    {
+      "key": "b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273",
+      "job": {
+        "extra1": "01000001",
+        "size": 16,
+        "difficulty": 2.3282709094019083e-10,
+        "notify": [
+          "1",
+          "c7eccd394870af0d0d28063c5ace967c05348361e3b51cf0e29c62a51a7b0f44",
+          "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff31022d01185376322f5352492041726b61646520526567746573742f2f14",
+          "feffffff02807c814a00000000225120235161a4283f432a2b37086c0ffff43a216856dfb8fcc09f6afda98492bad9e00000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf92c010000",
+          [],
+          "30000000",
+          "207fffff",
+          "6b2940ea",
+          true
+        ]
+      },
+      "solution": {
+        "extra2": "a9bd04108fac8e97ad10f6a47db633b6",
+        "ntime": "6b2940ea",
+        "nonce": "00000003"
+      },
+      "response": {
+        "id": 3,
+        "result": true,
+        "error": null
+      },
+      "work": {
+        "header": "0000003039cdecc70daf70483c06280d7c96ce5a61833405f01cb5e3a5629ce2440f7b1a70619ce83e00a24f804047fa28f0d157676a84c54672d13363d1ff952f19a004ea40296bffff7f2003000000",
+        "hash": "b2b43aea439a1f751fbfc202d5c719d4bd326dbc876a399e892de250817220d5",
+        "coinbase": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff31022d01185376322f5352492041726b61646520526567746573742f2f1401000001a9bd04108fac8e97ad10f6a47db633b6feffffff02807c814a00000000225120235161a4283f432a2b37086c0ffff43a216856dfb8fcc09f6afda98492bad9e00000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf92c010000",
+        "txid": "04a0192f95ffd16333d17246c5846a6757d1f028fa4740804fa2003ee89c6170"
+      },
+      "channel": {
+        "channel_id": 2,
+        "user_identity": "sri/solo/bcrt1pydgkrfpg8apj52ehppkqlll58gsks4klhr7vp8m2lk5cfy46m8sqvpamnn/b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273",
+        "nominal_hashrate": 0.01,
+        "stable_hashrate": false,
+        "target_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "requested_max_target_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "extranonce_prefix_hex": "01000001",
+        "full_extranonce_size": 20,
+        "rollable_extranonce_size": 16,
+        "expected_shares_per_minute": 6,
+        "shares_accepted": 1,
+        "shares_rejected": 0,
+        "shares_rejected_by_reason": {},
+        "share_work_sum": 2.3282709094019083e-10,
+        "last_share_sequence_number": 1,
+        "best_diff": 3.3353325770491215e-10,
+        "last_batch_accepted": 1,
+        "last_batch_work_sum": 0,
+        "share_batch_size": 1,
+        "blocks_found": 0,
+        "client_id": 2
+      }
+    }
+  ],
+  "funding": {
+    "psbt": "cHNidP8BAJYDAAAAAYUmksLe2SiT6dqg3XxkKi1PAlUd6hgID9fm7sC7DchWAAAAAAD/////AyBOAAAAAAAAIlEg/z8QhalOGrzBCBjQ58JJxA266eoyIv9uwMNiG9f8RjrgkvUFAAAAACJRIGASNfJK5nDZz8f3fjFJcVWpMhWUeSuj1Ziz/NdLS8pbAAAAAAAAAAAEUQJOcwAAAAAAAQErAOH1BQAAAAAiUSAa6yzuc609HrygAAPUBRD3vn6ugee66nWodbarjnz0LkEU26IjAqs3t/ZdTSqLWdy/ihAcSLv0BOWzjf+pPCo5O/+tdjetKlaF/snORxxVvNHVQYuYprBmniSH7I4FZceSFEDV3DQwTXmhnJsV+5z4IqTMWhiPJTWqd0M4SoBKMo4juXCGW6cR5bkPIVtKe+AU6g0icQVRWFAJzbau61wQf27zQRTjV5kVe+SzdWW7Wv5NBOag+gpLak9OSLDZBGhdJTzb2612N60qVoX+yc5HHFW80dVBi5imsGaeJIfsjgVlx5IUQPlOfLHpiWHViFGeaC2iZItAc4bsFw6lOXjXaUwcp87NrEeargjHQOYgXmJ7B2Fl9PR9CzPBB2/KeZQtfIAY7mpCFcFQkpt0waBJVLeLS2A16XpeB4paDyjsltVHv+6azoA6wE9VrftIf9fev5TCKhv0VtuCTStnNd2eyc8ARBVrsupBRSDboiMCqze39l1NKotZ3L+KEBxIu/QE5bON/6k8Kjk7/60g41eZFXvks3Vlu1r+TQTmoPoKS2pPTkiw2QRoXSU829uswAjedGFwdHJlZW8BwCVVsnUgrKQM41S5p4RAiaCc2FkkPuSmxUWyZ3C2mrz/FNCwY+asAcBEINuiIwKrN7f2XU0qi1ncv4oQHEi79ATls43/qTwqOTv/rSDjV5kVe+SzdWW7Wv5NBOag+gpLak9OSLDZBGhdJTzb26wAAAAA",
+    "txid": "a6af4c19a9db2135ea66bf196421a83b3ce45f555bad8317f25402d5787fd50e",
+    "vout": 0
+  },
+  "claims": [
+    {
+      "txid": "20a0205299f051cf168cb7ee3e20ae30f18c4baacb8f85e284cd6dbae03b1dd4",
+      "arkPsbt": "cHNidP8BAP2lAgMAAAAB1yC+ydYEk3T3EBLENiUZlKyWnbmcyCrgnksd8AC4EXgAAAAAAP////8E6AMAAAAAAAAiUSB/UWG0GejiIXP6iHZD2z1TYirt/F0JY9tEQja6yKNY4jhKAAAAAAAAIlEg/z8QhalOGrzBCBjQ58JJxA266eoyIv9uwMNiG9f8RjoAAAAAAAAAAP0EAmpNAAJBUksB8gMBAAD9VQFSUnmCASCIddRRnGPNAJxnAGhpdlKdeACiY3hSn2cAaGlTeYJ3AUydVHmCd1SdVXmCdwEgnVFSeVTXflN5flR5fqhSeQCZUpcAnGNSfH5WeX6oZ1JXeX58fqhoILEZGGRvXdVTNfIB+J/Wc4+vFdXHzgazVlk5Y8uJVZ6DiFN6VHp+qgEfUX8BAH7YdgKAAKJjdgLAAJ9nAGhpBgAAAAAAAAFyAPV3YwFyAPVpd2h2gndWnXZSVH8BAH7YdgCiY3ZUeZ9nAGhpeFV5UX8BAIh4AFZ5f1F+e1V5i1FXepR/fgFy9Gl8UnmLVNd+iM3JAiBOewLoA5WUndVUnQDRUZxjdoJ3ASCcZwBoY3ZUeYdnAGhpAM8C6AOdUdF8zcp8e4idUc/NyQLoA5SdUtF8eHd3T5xjUs8AnGcAaGlT0VGcY3YCTnOHZwBoY1PPAJxnAGhpbW1tUZYFIIaO4UYIw10DkImQjvthGOxoSdIamYqM3gAH71a3JS2QBAIAAABMAAAAMDnN7McNr3BIPAYoDXyWzlphgzQF8By146VinOJED3saLtpu9s727udhyHUAlYF9qwCM9W9T9yC7+J0sObXDZbrqQClr//9/ICB/UWG0GejiIXP6iHZD2z1TYirt/F0JY9tEQja6yKNY4gByBgEAAQAAAAAAAAAAAAAABFECTnMAAAAAAAEBKyBOAAAAAAAAIlEgukC8qlBSMcNbupHF58wyuqCE1OeobttOs3Sa8G05M8FBFF4PEt6ktRiiWOyZ1GcC2vUp31/lrpkUXF72eH7OOAmuQZrt9pK3aQXi0BulUP8bol577oZSA+VpxKbJiOBmmZxAC+6qa/p9CKs6rK4FfYQN7z5JFOyeIDSYZEwqZYKfmu31kzzhYCCqU541HSJhF4ojmrwujEAG19/i7J8IAY0RX0IVwVCSm3TBoElUt4tLYDXpel4HiloPKOyW1Ue/7prOgDrAT1Wt+0h/196/lMIqG/RW24JNK2c13Z7JzwBEFWuy6kEjIF4PEt6ktRiiWOyZ1GcC2vUp31/lrpkUXF72eH7OOAmurMAK3nByZXZhcmt0eJYDAAAAAYUmksLe2SiT6dqg3XxkKi1PAlUd6hgID9fm7sC7DchWAAAAAAD/////AyBOAAAAAAAAIlEg/z8QhalOGrzBCBjQ58JJxA266eoyIv9uwMNiG9f8RjrgkvUFAAAAACJRIGASNfJK5nDZz8f3fjFJcVWpMhWUeSuj1Ziz/NdLS8pbAAAAAAAAAAAEUQJOcwAAAAAI3nRhcHRyZWVNAcAlVbJ1IKykDONUuaeEQImgnNhZJD7kpsVFsmdwtpq8/xTQsGPmrAHAIiBeDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrqwAAAAAAA==",
+      "checkpointPsbt": "cHNidP8BAGsDAAAAAQ7Vf3jVAlTyF4OtW1Vf5Dw7qCFkGb9m6jUh26kZTK+mAAAAAAD/////AiBOAAAAAAAAIlEgukC8qlBSMcNbupHF58wyuqCE1OeobttOs3Sa8G05M8EAAAAAAAAAAARRAk5zAAAAAAABASsgTgAAAAAAACJRIP8/EIWpThq8wQgY0OfCScQNuunqMiL/bsDDYhvX/EY6QRReDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrkGa7faSt2kF4tAbpVD/G6Jee+6GUgPlacSmyYjgZpmcQA95Qc0TSlU/kGZFf1LsmXRwo2YKyMahLFdaUFzpWYlKB5imuVozc4jcSRjR805v5OwsCbENjb1q/0rSARxdgeFCFcBQkpt0waBJVLeLS2A16XpeB4paDyjsltVHv+6azoA6wDEW5lhjknWCD5nDpQ5jV08v3f/aYWodqZRjA1sQFQU4IyBeDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrqzACN50YXB0cmVlTQHAIiBeDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrqwBwCVVsnUgu7bvFSW0ngf7cJm7rEUYiYv9KWApt7mDANit4WYnlH2sAAAA"
+    },
+    {
+      "txid": "bbae7d2324d203ad77e761a83e719da36dfe6b401b6f7fe9d7a6610082053111",
+      "arkPsbt": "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",
+      "checkpointPsbt": "cHNidP8BAGsDAAAAAdQdO+C6bc2E4oWPy6pLjPEwriA+7reMFs9R8JlSIKAgAQAAAAD/////AjhKAAAAAAAAIlEgukC8qlBSMcNbupHF58wyuqCE1OeobttOs3Sa8G05M8EAAAAAAAAAAARRAk5zAAAAAAABASs4SgAAAAAAACJRIP8/EIWpThq8wQgY0OfCScQNuunqMiL/bsDDYhvX/EY6QRReDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrkGa7faSt2kF4tAbpVD/G6Jee+6GUgPlacSmyYjgZpmcQKo+Fot+8aMnandWKrcpXGgL1Xbjigf3/0/0QT2D4/VGtI4+qQhY6s5LmdLg29HAcFVJkcN2pjBX6hPsp9G37GdCFcBQkpt0waBJVLeLS2A16XpeB4paDyjsltVHv+6azoA6wDEW5lhjknWCD5nDpQ5jV08v3f/aYWodqZRjA1sQFQU4IyBeDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrqzACN50YXB0cmVlTQHAIiBeDxLepLUYoljsmdRnAtr1Kd9f5a6ZFFxe9nh+zjgJrqwBwCVVsnUgu7bvFSW0ngf7cJm7rEUYiYv9KWApt7mDANit4WYnlH2sAAAA"
+    }
+  ],
+  "before": {
+    "tip": "1a7b0f44e29c62a5e3b51cf0053483615ace967c0d28063c4870af0dc7eccd39",
+    "mempool": {
+      "txids": [],
+      "mempool_sequence": 47
+    }
+  },
+  "after": {
+    "tip": "1a7b0f44e29c62a5e3b51cf0053483615ace967c0d28063c4870af0dc7eccd39",
+    "mempool": {
+      "txids": [],
+      "mempool_sequence": 47
+    }
+  },
+  "refusals": [
+    {
+      "name": "invalid work",
+      "reason": "INVALID_ARK_PSBT (1): input 0: failed to execute arkade script: script=1 opcode=OP_VERIFY position=153: OP_VERIFY failed"
+    },
+    {
+      "name": "redirected payout",
+      "reason": "INVALID_ARK_PSBT (1): input 0: failed to execute arkade script: script=1 opcode=OP_VERIFY position=273: OP_VERIFY failed"
+    },
+    {
+      "name": "changed beneficiary",
+      "reason": "INVALID_ARK_PSBT (1): input 0: failed to execute arkade script: script=1 opcode=OP_EQUALVERIFY position=124: OP_EQUALVERIFY failed"
+    },
+    {
+      "name": "replayed share",
+      "reason": "INVALID_ARK_PSBT (1): input 0: failed to execute arkade script: script=1 opcode=OP_EQUALVERIFY position=206: OP_EQUALVERIFY failed"
+    }
+  ]
+}

@@ -68,7 +68,20 @@ h1 { margin: 20px 0; font-size: clamp(38px, 5vw, 66px); line-height: 1.09; lette
 .primary svg { width: 16px }
 .player { background: white; border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 12px 40px #272a630a }
 .toolbar, .foot { padding: 24px clamp(22px, 3vw, 44px); gap: 16px; flex-wrap: wrap }
-.toolbar h2 { font-size: clamp(22px, 2.15vw, 30px); letter-spacing: -.045em }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 485px; margin: 22px 10px 0 0 }
+.choices button { text-align: left; padding: 14px 16px; font-size: 14px; font-weight: 560; line-height: 1.5; color: var(--text); border-radius: 14px; border: 1px solid #cdd0e3; background: white }
+.choices strong { display: flex; align-items: center; gap: 9px; color: var(--ink); margin-bottom: 5px; font-weight: 800; font-size: 17px; letter-spacing: -.025em }
+.choices strong::before { content: ''; width: 15px; height: 15px; box-sizing: border-box; flex: none; border: 1.5px solid #b1b5ce; background: white; border-radius: 50%; transition: border .2s }
+.choices button:hover { border-color: #9c8df5 }
+.choices [aria-pressed=true] { border-color: var(--violet); background: var(--soft); box-shadow: inset 0 0 0 .5px var(--violet) }
+.choices [aria-pressed=true] strong { color: var(--violet) }
+.choices [aria-pressed=true] strong::before { border: 5px solid var(--violet) }
+.model-switch { display: inline-flex; background: #eaeaf6; border-radius: 11px; padding: 4px; font-size: 14px; color: var(--text) }
+.model-switch button { padding: 6px 16px; border-radius: 8px; flex: 1 0 auto }
+.model-switch button:hover { color: var(--violet) }
+.model-switch [aria-pressed=true] { color: var(--violet); background: white; box-shadow: 0 1px 5px #29235b1a }
+.setup .model-switch { margin-bottom: 14px }
+.foot [hidden] { display: none }
 .replay { color: var(--text); padding: 3px 10px; border-radius: 6px; font-size: 12px; background: var(--bg); font-weight: 700 }
 .controls { gap: 8px; margin-left: auto }
 .controls button { height: 40px; min-width: 40px; justify-content: center; border: 1px solid var(--line); border-radius: 9px; font-size: 14px }
@@ -107,7 +120,7 @@ dialog code { margin-top: 6px; display: block; overflow-wrap: anywhere }
 .rig:nth-child(2) i { background: #8065ee }
 .rig:nth-child(3) i { background: #a68afb }
 #rows[data-stage="0"] i { background: repeating-linear-gradient(90deg, #8368f0 0 10px, #e4dfff 10px 15px); background-size: 30px; animation: signal 1.8s linear infinite }
-#rows[data-stage="3"] i { background: #ff9a2c }
+#rows:not(.prefunded)[data-stage="3"] i, #rows.prefunded .rig:last-child i { background: #ff9a2c }
 #rows[data-stage="4"] span { color: var(--green) }
 @keyframes signal { to { background-position: 30px } }
 #caption { font-size: 14px }
@@ -154,6 +167,9 @@ footer strong { margin-right: auto }
   .links { font-size: 13px }
   .brand { font-size: 18px }
   .hero { grid-template-columns: 49% 51% }
+  .choices { gap: 8px }
+  .choices button { font-size: 13px; padding: 12px }
+  .choices strong { font-size: 15px; gap: 6px }
   .actions { gap: 8px }
   .button { font-size: 14px; padding: 12px 14px }
   .story { gap: 4% }
@@ -167,6 +183,8 @@ footer strong { margin-right: auto }
   .hero { text-align: center; padding: 44px 0 28px }
   h1 { font-size: clamp(34px, 8.9vw, 58px); margin-block: 14px }
   .intro { padding: 0; margin: auto }
+  .choices { margin: 20px auto 0; max-width: 420px }
+  .model-switch button { padding-inline: 12px }
   .network, .actions { justify-content: center }
   .actions { margin-top: 22px }
   .illustration { max-width: 500px; margin: auto }
@@ -175,7 +193,7 @@ footer strong { margin-right: auto }
   .replay { display: none }
   .story { min-height: 0 }
   .layers div { grid-template-columns: 1fr; gap: 8px }
-  #rules { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  #rules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
   #rules button { font-size: 12px; padding: 12px 8px }
   #rules strong { font-size: 15px; line-height: 1.4; margin-bottom: 6px }
   footer strong { width: 100% }
@@ -185,7 +203,9 @@ footer strong { margin-right: auto }
   .brand > svg { width: 28px }
   .source { padding: 6px 10px; font-size: 13px }
   .toolbar { justify-content: space-between; padding: 16px }
-  .toolbar h2 { width: 100% }
+  .model-switch { width: 100%; font-size: 13px }
+  .choices button { padding: 12px 10px }
+  .choices strong { font-size: 14px }
   .controls { margin: 0 }
   .replay { display: block; order: 1; padding-inline: 5px; font-size: 11px }
   #toggle { min-width: 80px }
@@ -209,6 +229,10 @@ footer strong { margin-right: auto }
   .brand { font-size: 16px }
   .source { padding: 5px 8px }
   .actions .button { padding: 10px 8px }
+  .choices strong, .model-switch { font-size: 13px }
+  .choices button { font-size: 12px; padding: 10px 8px }
+  .stages button { font-size: 11px; padding-inline: 2px }
+  .stages button:last-child { overflow-wrap: anywhere }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }

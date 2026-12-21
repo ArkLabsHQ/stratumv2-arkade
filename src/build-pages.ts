@@ -1,5 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { corroborateReserve } from './sri-verify.ts';
+import { auditReserve } from './reserve-verify.ts';
 import { claimAudit } from './claim-audit.ts';
 import { renderReports } from './render-reports.ts';
 import { ROOT, check, isMain, readJson } from './util.ts';
@@ -85,6 +87,15 @@ export function buildPages(): void {
       && row.claim === paid.steps.find((step: any) => step.index === index)?.txid,
     'miner payout differs from the dashboard');
   }
+  const reserve = readJson(join(ROOT, 'evidence', 'reserve', 'state.json'));
+  const prefund = readJson(join(ROOT, 'evidence', 'reserve', 'reserve.json'));
+  corroborateReserve(join(ROOT, 'evidence', 'reserve'), prefund);
+  auditReserve(prefund, reserve.root);
+  check(reserve.phase === 'complete' && reserve.mode === 'reserve' && reserve.rows.length === 2
+    && reserve.funding === prefund.funding.txid && reserve.balance === 18_000 && reserve.extraBitcoinTxs === 0
+    && reserve.rows.every((row: any, i: number) => row.shares === 1 && row.amount === 1_000
+      && row.claim === prefund.claims[i].txid && row.key === prefund.scoring[i].key),
+  'reserve payments differ from the dashboard');
   const direct = readJson(join(ROOT, 'evidence', 'direct', 'state.json'));
   const sri = readJson(join(ROOT, 'evidence', 'sri', 'state.json'));
   const ignored = readJson(join(ROOT, 'evidence', 'direct', 'ignored.json'));
@@ -117,12 +128,19 @@ export function buildPages(): void {
       role: '100-miner payout leaf',
       summary: 'Commits to the ordered Arkade destination script and sat amount for up to 100 miners, then verifies that registration creates the exact payout vector and zero-value extension.',
     },
+    {
+      id: 'reserve',
+      file: 'ReserveLedger.ark',
+      role: 'Pay per share',
+      summary: 'Checks a proof of work against one of two committed jobs. Each job pays 1,000 sats to its assigned miner once. The remaining sats stay in the same reserve contract.',
+    },
   ].map(contract => ({
     ...contract,
     source: readFileSync(join(ROOT, contract.file), 'utf8').replace(/\r\n/g, '\n').trimEnd(),
   }));
 
   const data = {
+    reserve,
     pool: {
       ...pool,
       finder: pool.rows.find((row: any) => row.key === run.winner.key).name,

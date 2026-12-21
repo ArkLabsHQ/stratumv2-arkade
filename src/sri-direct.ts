@@ -20,7 +20,7 @@ function docker(args: string[], input?: string): string {
   return result.stdout.trim();
 }
 
-function nonceFor(ticket: AnyRecord, valid: boolean): string {
+export function nonceFor(ticket: AnyRecord, valid: boolean): string {
   const prefix = bytesFromHex(ticket.prefix);
   for (let n = 0; n < 100_000; n++) {
     const nonce = uint32LE(n);
@@ -36,15 +36,19 @@ export function bitcoinState(lab: any): AnyRecord {
   return { tip: lab.rpc('getbestblockhash'), mempool: lab.rpc('getrawmempool', false, true) };
 }
 
-async function fund(lab: any, spec: AnyRecord): Promise<AnyRecord> {
-  const meta = describeLedger(spec);
-  check(meta.address.startsWith('tark1'), 'expected an offchain regtest address');
+export function fundLedger(lab: any, address: string): string {
+  check(address.startsWith('tark1'), 'expected an offchain regtest address');
   const raw = docker([
-    'exec', lab.project + '-arkd', 'ark', 'send', '--to', meta.address,
+    'exec', lab.project + '-arkd', 'ark', 'send', '--to', address,
     '--amount', '20000', '--password', 'secret',
   ]);
-  const result = JSON.parse(raw);
-  const funding = await runLedger({ action: 'funding', spec, url: lab.url, txid: result.txid });
+  return JSON.parse(raw).txid;
+}
+
+async function fund(lab: any, spec: AnyRecord): Promise<AnyRecord> {
+  const meta = describeLedger(spec);
+  const txid = fundLedger(lab, meta.address);
+  const funding = await runLedger({ action: 'funding', spec, url: lab.url, txid });
   console.log('Offchain ledger funding', funding.txid);
   return { spec, meta, funding, steps: [] };
 }

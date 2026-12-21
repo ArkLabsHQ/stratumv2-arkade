@@ -30,11 +30,19 @@ type ledgerRequest struct {
 	claimRequest
 	Header, Miner hexBytes
 	Slot          *uint32
+	Reserve       bool
 }
 
 func (r ledgerRequest) verifyCredit(w wire.TxWitness, key []byte, cp, ark *psbt.Packet) error {
-	if len(w) != 5 || len(w[0]) != 224 {
-		return fmt.Errorf("expected a ShareLedger credit witness")
+	proofLen := 224
+	if r.Reserve {
+		proofLen = 32
+		if r.Slot == nil || *r.Slot >= 2 {
+			return fmt.Errorf("expected reserve slot 0 or 1")
+		}
+	}
+	if len(w) != 5 || len(w[0]) != proofLen {
+		return fmt.Errorf("expected a ledger credit witness with a %d-byte proof", proofLen)
 	}
 	if len(r.Header) != 80 || !bytes.Equal(w[2], r.Header[:76]) || !bytes.Equal(w[1], r.Header[76:]) {
 		return fmt.Errorf("ledger credit header differs from the submitted share")

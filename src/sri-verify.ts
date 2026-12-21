@@ -20,18 +20,27 @@ function log(folder: string, label: string): string {
 }
 
 export function corroborate(folder: string, snapshot: AnyRecord): void {
-  const recovery = isRecoveryLedger(snapshot);
+  corroborateSubmissions(folder, snapshot, isRecoveryLedger(snapshot), false);
+}
+
+export function corroborateReserve(folder: string, snapshot: AnyRecord): void {
+  check(snapshot.scoring.length === 2 && !snapshot.winner, 'expected two reserve jobs and no block');
+  corroborateSubmissions(folder, snapshot, false, true);
+}
+
+function corroborateSubmissions(folder: string, snapshot: AnyRecord, recovery: boolean, reserve: boolean): void {
   const pool = log(folder, 'pool');
   check(pool.includes('Bitcoin Core v31 detected over IPC'), 'missing IPC connection');
-  check(pool.includes('Propagating solution to the Template Provider.') &&
+  if (reserve) check(!pool.includes('Block Found!!!'), 'unexpected solution during reserve demo');
+  else check(pool.includes('Propagating solution to the Template Provider.') &&
     pool.includes('Block Found!!!') && pool.includes(snapshot.winner.work.hash), 'missing SRI solution');
-  for (const group of ['score', 'pay']) {
-    for (let i = 0; i < KEYS.length; i++) {
+  for (const group of reserve ? ['score'] : ['score', 'pay']) {
+    for (let i = 0; i < (reserve ? 2 : KEYS.length); i++) {
       check(log(folder, `${group}-${i}`).includes('SetupConnectionSuccess(used_version: 2'),
         'missing SV2 handshake');
     }
   }
-  for (const row of [...snapshot.scoring, snapshot.winner]) {
+  for (const row of reserve ? snapshot.scoring : [...snapshot.scoring, snapshot.winner]) {
     const group = row === snapshot.winner ? 'pay' : 'score';
     const ch = row.channel, sol = row.solution;
     const ignored = Boolean(row.ignored);

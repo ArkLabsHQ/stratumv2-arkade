@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test src/test/claim-tree.test.ts src/test/sv2.test.ts src/test/pool.test.ts src/test/many.test.ts src/test/sri.test.ts",
+    "test": "node --test src/test/claim-tree.test.ts src/test/sv2.test.ts src/test/pool.test.ts src/test/many.test.ts src/test/sri.test.ts src/test/reserve.test.ts",
     "typecheck": "tsc --noEmit",
     "demo": "node src/launch.ts",
+    "demo:reserve": "node src/launch.ts --reserve",
+    "verify:reserve": "node src/reserve-verify.ts evidence/reserve/reserve.json",
     "demo:direct": "node src/launch.ts --drop-share --no-browser",
     "demo:pool": "node src/launch.ts --receipts --no-browser",
     "verify:pool": "node src/sri-verify.ts evidence/pool",

@@ -17,10 +17,10 @@ import type { AnyRecord } from './util.ts';
 type Report = (phase: string, detail: string, data?: AnyRecord) => void;
 export type PoolMode = 'ledger' | 'direct' | 'receipts';
 
-export async function connect(sri: Reference, group: string, address: string): Promise<Miner[]> {
+export async function connect(sri: Reference, group: string, address: string, count = KEYS.length): Promise<Miner[]> {
   const miners: Miner[] = [];
   try {
-    for (let i = 0; i < KEYS.length; i++) {
+    for (let i = 0; i < count; i++) {
       const ident = identity(address, KEYS[i]!);
       const label = `${group}-${i}`;
       const port = sri.startTranslator(label, ident);

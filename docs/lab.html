@@ -143,7 +143,7 @@
             <p class="section-kicker">02 · Arkade Script contracts</p>
             <h2>Inside the contracts</h2>
           </div>
-          <p class="section-lead">Read the Arkade Script that checks a share, boards the reward and pays miners. The 100-miner test uses a separate contract called <code>Many.ark</code>.</p>
+          <p class="section-lead">Compare the block reward contracts with <code>ReserveLedger.ark</code>, which pays for each eligible share from a funded balance. The 100-miner test uses a separate contract called <code>Many.ark</code>.</p>
         </div>
 
         <div class="contract-workbench">
@@ -163,6 +163,10 @@
             <button class="contract-tab" role="tab" aria-selected="false" data-contract="many">
               <span class="contract-tab-name">Many.ark</span>
               <small>100-miner scale capture</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="reserve">
+              <span class="contract-tab-name">ReserveLedger.ark</span>
+              <small>Pay per share</small>
             </button>
           </div>
 
@@ -285,6 +289,7 @@
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Node tests</strong> cover SV2 frames, payout rounding, PoW, claim trees, and evidence replay.</span></div>
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Recovery capture</strong> verifies the omitted header, six ledger updates, batch, claims, and exit.</span></div>
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>100-miner scale capture</strong> verifies a 128-share window, 100 VTXOs, and two independent CSV withdrawals.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><a href="reports/reserve.html">Reserve capture</a> shows two 1,000-sat payments and 18,000 sats remaining.</span></div>
             <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Receipt capture</strong> verifies signed receipts from revision <code>499b92f4</code>.</span></div>
           </div>
         </div>
@@ -293,6 +298,7 @@
           <pre><code><span class="prompt">$</span> npm ci --ignore-scripts
 <span class="prompt">$</span> npm run demo:direct   <span># Live recovery</span>
 <span class="prompt">$</span> npm run verify        <span># Recovery replay</span>
+<span class="prompt">$</span> npm run verify:reserve <span># Pay per share</span>
 <span class="prompt">$</span> npm run verify:sri    <span># Signed receipts</span>
 <span class="prompt">$</span> npm run replay        <span># 100 miners</span>
 <span class="prompt">$</span> npm run replay:claims <span># 128 claims</span></code></pre>

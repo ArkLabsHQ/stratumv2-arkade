@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Stratum V2 × Arkade · Reserve pool run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect x='3' y='3' width='36' height='36' rx='12' fill='%236045ed'/%3E%3Cpath d='m11 26 10-6 10 6-10 6Z' fill='%23ffb45d'/%3E%3Cpath d='m11 20 10-6 10 6-10 6Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f8fc;--surface:#fff;--surface-soft:#fbfcff;--ink:#141836;--body:#343b5c;--muted:#5d6583;--faint:#8890a9;
+  --line:#dfe3f3;--line-strong:#c8cde6;--violet:#6045ed;--violet-deep:#4931c7;--violet-soft:#efedff;--violet-tint:#e4e0ff;
+  --orange:#ff9839;--orange-deep:#c66a15;--orange-soft:#fff4e8;--success:#167957;--success-soft:#e8f7f0;
+  --danger:#b63737;--danger-soft:#fff0f0;--shadow:0 18px 50px rgba(25,32,76,.09);
+  --sans:"Aptos","Segoe UI",system-ui,sans-serif;--display:"Bahnschrift","Aptos Display","Segoe UI",sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:radial-gradient(900px 380px at 86% -8%,rgba(96,69,237,.11),transparent 62%),radial-gradient(700px 340px at -6% 0,rgba(255,152,57,.11),transparent 58%),var(--bg);font:15px/1.5 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.12;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,50px);color:var(--ink);letter-spacing:-.045em;max-width:15ch}
+h2{font-size:23px}
+h3{font-size:17px}
+code,.number{font-family:var(--mono);letter-spacing:-.025em}
+a{color:inherit;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+svg{display:block}
+small{font-size:13px;font-weight:400;color:var(--muted)}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px}
+.skip-link:focus{top:12px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 clamp(16px,4.5vw,54px)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,248,252,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(223,227,243,.85)}
+.topbar-inner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font:700 21px/1 var(--display);letter-spacing:-.035em;white-space:nowrap}
+.brand svg{height:38px;width:38px;flex-shrink:0}
+.brand .times{color:var(--violet);font-weight:500;margin:0 2px}
+.head-nav{display:flex;align-items:center;gap:16px}
+.state{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.state[data-mode=live]::before{background:var(--success);box-shadow:0 0 0 4px rgba(22,121,87,.13)}
+.state[data-mode=stale]::before{background:var(--orange);box-shadow:0 0 0 4px rgba(255,152,57,.16)}
+.state[data-mode=error]::before{background:var(--danger);box-shadow:0 0 0 4px rgba(182,55,55,.13)}
+.guide-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(255,255,255,.72);font-size:13px;font-weight:600;color:var(--ink);transition:background .2s,border-color .2s,transform .2s}
+.guide-btn:hover{background:var(--surface);border-color:var(--violet);transform:translateY(-1px)}
+.guide-btn svg{width:17px;height:17px;color:var(--violet)}
+.warning{margin:20px 0 0;padding:12px 16px;border:1px solid #f0c4c4;border-radius:13px;background:var(--danger-soft);color:#842929;font-size:14px;line-height:1.5}
+.banner{position:relative;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);align-items:center;gap:clamp(24px,4vw,48px);min-width:0;margin-top:22px;padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#fff 0%,#fbfbff 52%,#f4f2ff 100%);box-shadow:var(--shadow);overflow:hidden}
+.banner::before{content:"";position:absolute;inset:-80px -80px auto auto;width:430px;height:310px;background:radial-gradient(circle at 65% 38%,rgba(96,69,237,.16),transparent 62%),radial-gradient(circle at 24% 78%,rgba(255,152,57,.17),transparent 60%);pointer-events:none}
+.banner .left,.diagram{position:relative;z-index:1;min-width:0}
+.phase-now{display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;color:var(--violet-deep);font-size:13px;font-weight:700;letter-spacing:.01em}
+.phase-now::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px rgba(96,69,237,.12)}
+.description{margin-top:14px;max-width:58ch;color:var(--body);font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.why-box{display:flex;flex-direction:column;gap:3px;margin-top:18px;max-width:61ch;padding:12px 15px;border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:11px;background:rgba(255,255,255,.75);color:var(--muted);font-size:14px;line-height:1.55}
+.why-box strong{color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.01em}
+.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:24px;padding:0;list-style:none}
+.stage{min-width:0}
+.stage-head{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;line-height:1.2;color:var(--faint)}
+.stage-num{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line-strong);border-radius:50%;font:700 11px/1 var(--sans);flex-shrink:0;background:var(--surface);transition:background .35s,border-color .35s,color .35s,box-shadow .35s}
+.stage-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-track{display:block;height:5px;margin-top:9px;border-radius:999px;background:#e6e8f4;overflow:hidden}
+.stage-track i{display:block;height:100%;width:0;border-radius:inherit;background:var(--violet);transition:width .45s ease,opacity .35s,background .35s}
+.stage.done .stage-num{background:var(--violet);border-color:var(--violet);color:#fff}
+.stage.done .stage-head{color:var(--body)}
+.stage.done .stage-track i{width:100%;background:var(--violet)}
+.stage.current .stage-num{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 0 0 4px rgba(96,69,237,.14)}
+.stage.current .stage-head{color:var(--ink);font-weight:700}
+.stage.current .stage-track i{width:100%;background:linear-gradient(90deg,var(--violet),#9a8bff);opacity:.72;animation:stage-breathe 1.7s ease-in-out infinite alternate}
+.stage.error .stage-num{background:var(--danger);border-color:var(--danger);color:#fff}
+.stage.error .stage-head{color:var(--danger);font-weight:700}
+.stage.error .stage-track i{width:100%;background:var(--danger);opacity:.8}
+.stage.upcoming .stage-name{color:var(--faint)}
+.status-label{margin-top:14px;color:var(--muted);font:12px/1.5 var(--mono)}
+.diagram svg{width:100%;max-width:100%;min-width:0;height:auto}
+.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.labels div{display:grid;gap:3px;padding:10px 9px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.76);text-align:center;min-width:0}
+.labels strong{color:var(--ink);font:700 18px/1.25 var(--mono);letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labels small{font-size:11px;line-height:1.3;color:var(--muted)}
+.connector{fill:none;stroke:#b9bfdd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .35s,opacity .35s}
+.connector.dashed{stroke-dasharray:5 7}
+.connector.orange{stroke:#e0a56b}
+.connector.paid{stroke:var(--orange)}
+.arrow{fill:none;stroke:#a8afd2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .35s}
+.flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 19;opacity:0;animation:flow-dash 2.6s linear infinite;transition:opacity .35s,stroke .35s}
+.flow-work,.flow-job{stroke:var(--violet)}
+.flow-claim{stroke:var(--orange)}
+.flow.paid{opacity:.95}
+.svg-node{opacity:.72;transition:opacity .35s,filter .35s}
+.svg-node .node-body{transition:fill .35s,stroke .35s}
+.diagram text{font-family:var(--sans)}
+.banner[data-phase=mining] .node-rigs,.banner[data-phase=mining] .node-pool,
+.banner[data-phase=funded] .node-rigs,.banner[data-phase=funded] .node-pool,.banner[data-phase=funded] .node-reserve,
+.banner[data-phase=claiming] .node-rigs,.banner[data-phase=claiming] .node-pool,.banner[data-phase=claiming] .node-reserve,
+.banner[data-phase=complete] .node-rigs,.banner[data-phase=complete] .node-pool,.banner[data-phase=complete] .node-reserve{opacity:1}
+.banner[data-phase=funded] .node-reserve,.banner[data-phase=claiming] .node-reserve,.banner[data-phase=complete] .node-reserve{filter:drop-shadow(0 7px 12px rgba(96,69,237,.15))}
+.banner[data-phase=mining] .wire-work,.banner[data-phase=funded] .wire-work,.banner[data-phase=claiming] .wire-work,.banner[data-phase=complete] .wire-work{stroke:var(--violet)}
+.banner[data-phase=mining] .wire-job,.banner[data-phase=funded] .wire-job{stroke:var(--violet)}
+.banner[data-phase=funded] .wire-job,.banner[data-phase=claiming] .wire-job,.banner[data-phase=complete] .wire-job{stroke:var(--orange)}
+.banner[data-phase=mining] .flow-work,.banner[data-phase=mining] .flow-job,
+.banner[data-phase=funded] .flow-work,.banner[data-phase=funded] .flow-job,
+.banner[data-phase=claiming] .flow-work,.banner[data-phase=claiming] .flow-job,
+.banner[data-phase=complete] .flow-work,.banner[data-phase=complete] .flow-job{opacity:.95}
+.node-pay{opacity:.58;transition:opacity .35s,filter .35s}
+.node-pay.paid{opacity:1;filter:drop-shadow(0 5px 8px rgba(255,152,57,.24))}
+.node-pay .pay-check{stroke:#c8cde6;transition:stroke .35s}
+.node-pay.paid .pay-check{stroke:var(--orange)}
+.reserve-band{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:22px 30px;align-items:center;min-width:0;margin-top:22px;padding:22px 24px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 8px 26px rgba(25,32,76,.04)}
+.band-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.band-copy h2{font-size:20px}
+.band-copy p{color:var(--muted);font-size:13px;line-height:1.5}
+.balance-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;grid-column:1}
+.balance-node{position:relative;min-width:0;padding:10px 11px 10px 14px;border-left:3px solid var(--line-strong);border-radius:0 10px 10px 0;background:var(--surface-soft);transition:background .35s,border-color .35s,transform .35s}
+.balance-node:not(:last-child)::after{content:"";position:absolute;right:-7px;top:50%;width:7px;height:7px;border-top:2px solid var(--line-strong);border-right:2px solid var(--line-strong);transform:translateY(-50%) rotate(45deg);transition:border-color .35s}
+.balance-node strong{display:block;color:var(--faint);font:700 17px/1.25 var(--mono);letter-spacing:-.04em;transition:color .35s}
+.balance-node span{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.35}
+.balance-node.done{border-left-color:var(--success);background:var(--success-soft)}
+.balance-node.done strong{color:var(--success)}
+.balance-node.done::after{border-color:var(--success)}
+.balance-node.current{border-left-color:var(--violet);background:var(--violet-soft);transform:translateY(-1px)}
+.balance-node.current strong{color:var(--violet-deep)}
+.balance-node.current::after{border-color:var(--violet)}
+.band-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;grid-column:2;grid-row:1 / span 2;margin:0}
+.band-metrics>div{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);min-width:0}
+.band-metrics dt{color:var(--muted);font-size:11px;line-height:1.35}
+.band-metrics dd{margin-top:3px;font:700 19px/1.25 var(--mono);letter-spacing:-.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,29%);gap:clamp(26px,4.5vw,58px);align-items:start;margin:28px 0 0}
+section,aside{min-width:0}
+.panel{min-width:0}
+.section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-title h2{font-size:23px}
+.section-sub{margin-top:4px;color:var(--muted);font-size:13px}
+.table-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-spacing:0;border-collapse:collapse;line-height:1.4;table-layout:fixed}
+th,td{text-align:right;font-size:14px;padding:14px 0 14px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-weight:600;color:var(--muted);font-size:12px;padding:0 0 10px 12px}
+th:first-child,td:first-child{padding-left:0;text-align:left;width:29%}
+th:nth-child(2){width:27%}
+th:nth-child(3){width:22%}
+th:nth-child(4){width:22%}
+tbody tr[data-index]{cursor:pointer;transition:background .18s}
+tbody tr[data-index]:hover{background:#f4f3ff}
+.miner{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.miner svg{width:20px;height:20px;flex-shrink:0}
+.miner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job-cell{display:grid;justify-items:end;gap:2px;min-width:0}
+.job-cell strong{font-size:13px;line-height:1.25}
+.job-cell small{font-size:11px;line-height:1.3}
+.amount{font:600 14px/1.5 var(--mono);white-space:nowrap;letter-spacing:-.04em}
+.claim{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
+.claim svg{width:14px;height:14px;color:var(--muted)}
+.claim.paid{color:var(--success);font-weight:700}
+.claim.paid svg{color:var(--success)}
+tfoot td{padding-top:14px;font-weight:700;border-bottom:0}
+tfoot td small{font-weight:500}
+.hint{margin:10px 0 0;max-width:66ch;color:var(--muted);font-size:13px;line-height:1.5}
+.empty{padding:20px 0;color:var(--muted);text-align:left!important;font-size:14px}
+aside{display:flex;flex-direction:column;gap:16px}
+.side-card{padding:21px 22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 8px 26px rgba(25,32,76,.04)}
+.side-card .section-title{margin-bottom:10px}
+.side-card .section-title h2{font-size:20px}
+.reserve-facts{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.reserve-facts li{padding:12px 0;border-top:1px solid var(--line)}
+.reserve-facts li:last-child{padding-bottom:0}
+.reserve-facts strong{display:block;color:var(--ink);font-size:14px;line-height:1.35}
+.reserve-facts p{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.5}
+.checks{display:grid;gap:9px;margin:0;padding:18px 22px 0;list-style:none}
+.checks li{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.45;color:var(--body);overflow-wrap:anywhere}
+.mark{font:700 12px/1 var(--sans);color:var(--success);flex-shrink:0}
+.bad,.bad .mark{color:var(--danger)}
+.fold{border-top:1px solid var(--line)}
+.fold:last-child{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:54px;list-style:none;font-weight:700;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:8px;color:var(--muted);font:22px/1 var(--mono)}
+details[open] summary::after{content:"−"}
+summary small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:500}
+.evidence{margin-top:24px}
+.evidence .fold summary{padding:0 2px}
+.evidence .fold .ids,.evidence .fold .network,.evidence .fold .explain,.evidence .fold #events{padding-left:2px;padding-right:2px}
+details.side-card{padding:0;overflow:hidden}
+details.side-card>summary{min-height:0;padding:19px 22px}
+details.side-card[open]>summary{border-bottom:1px solid var(--line)}
+.explain{margin:0 0 14px;max-width:73ch;color:var(--muted);font-size:13px;line-height:1.58}
+.explain strong{color:var(--ink)}
+.ids{display:grid;gap:13px;min-width:0;margin:0 0 16px}
+.id-line{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+.id-line code,.network code{min-width:0;font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+.ids dt,.network dt,.detail-line dt{margin-bottom:3px;color:var(--muted);font-size:12px}
+.copy{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:63px;min-height:32px;padding:5px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);font:600 12px/1.2 var(--sans);color:var(--ink);transition:background .18s,border-color .18s}
+.copy:hover{background:var(--violet-soft);border-color:var(--violet)}
+.network{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;margin:0 0 16px}
+.network>div{min-width:0}
+#events{max-height:300px;margin:0 0 18px;padding:0 0 0 26px;overflow:auto;color:var(--muted);font:12px/1.55 var(--mono)}
+#events li{padding:5px 0 5px 5px;overflow-wrap:anywhere}
+#events li::marker{color:var(--violet)}
+.notice{max-width:94ch;margin:28px 0 48px;color:var(--muted);font-size:13px;line-height:1.6}
+.notice strong{color:var(--ink)}
+dialog{width:min(580px,94vw);max-height:88dvh;padding:26px 29px;overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 24px 70px rgba(20,24,54,.24)}
+dialog::backdrop{background:rgba(20,24,54,.42);backdrop-filter:blur(3px)}
+.close-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.close-line h2{overflow-wrap:anywhere}
+.close{display:inline-grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--violet-soft);color:var(--violet-deep);font-size:23px;line-height:1}
+.close:hover{background:var(--violet-tint)}
+dialog .explain:last-child{margin-bottom:0}
+dialog h3{margin:18px 0 6px}
+.detail-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.detail-line dd{font:600 16px/1.5 var(--mono);overflow-wrap:anywhere}
+.detail-line .word{font:600 14px/1.5 var(--sans)}
+@keyframes flow-dash{to{stroke-dashoffset:-42}}
+@keyframes stage-breathe{from{opacity:.58}to{opacity:1}}
+@media(min-width:961px){
+  .banner{min-height:310px}
+  .diagram{max-width:610px;justify-self:end;width:100%}
+}
+@media(max-width:960px){
+  .banner{grid-template-columns:minmax(0,1fr);gap:20px}
+  .diagram{max-width:620px;width:100%;justify-self:center}
+  .reserve-band{grid-template-columns:minmax(0,1fr);gap:16px}
+  .balance-track{grid-column:1}
+  .band-metrics{grid-column:1;grid-row:auto}
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media(max-width:700px){
+  .topbar-inner{height:68px}
+  .brand{font-size:18px;gap:8px}
+  .brand svg{width:33px;height:33px}
+  .head-nav{gap:9px}
+  .state{display:none}
+  .guide-btn{padding:7px 10px;font-size:12px}
+  .banner{padding:22px 19px;border-radius:22px}
+  h1{font-size:clamp(31px,8.5vw,40px)}
+  .description{font-size:15px}
+  .why-box{font-size:13px;padding:11px 13px}
+  .stepper{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 6px}
+  .stage-head{flex-direction:column;align-items:flex-start;gap:5px;font-size:11px}
+  .stage-name{white-space:normal;line-height:1.12}
+  .reserve-band{padding:18px;border-radius:18px}
+  .balance-track{gap:6px}
+  .balance-node{padding:9px 7px 9px 10px}
+  .balance-node strong{font-size:14px}
+  .balance-node span{font-size:10px}
+  .balance-node:not(:last-child)::after{right:-5px;width:5px;height:5px}
+  .band-metrics{gap:7px}
+  .band-metrics>div{padding:9px 8px}
+  .band-metrics dd{font-size:16px}
+  .section-title{align-items:flex-start;flex-direction:column;gap:2px}
+  aside{grid-template-columns:minmax(0,1fr)}
+  .network{grid-template-columns:minmax(0,1fr)}
+  th,td{padding-left:6px;font-size:12px}
+  th{font-size:11px}
+  th:first-child,td:first-child{width:28%}
+  th:nth-child(2){width:28%}
+  th:nth-child(3){width:22%}
+  th:nth-child(4){width:22%}
+  .amount{font-size:12px}
+  .miner{gap:6px}
+  .miner svg{display:none}
+  .job-cell strong{font-size:12px}
+  .job-cell small{font-size:10px}
+  .claim{font-size:11px;gap:2px}
+  .claim svg{width:11px;height:11px}
+  .copy{min-height:36px}
+  dialog{padding:21px 19px}
+  .detail-line{grid-template-columns:1fr 1fr}
+  .labels strong{font-size:16px}
+}
+@media(max-width:390px){
+  .wrap{padding-inline:13px}
+  .brand{font-size:16px}
+  .guide-btn svg{display:none}
+  .banner{padding:19px 15px}
+  .reserve-band{padding:14px}
+  .balance-track{grid-template-columns:minmax(0,1fr);gap:7px}
+  .balance-node:not(:last-child)::after{display:none}
+  .band-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .band-metrics dt{font-size:10px}
+  .band-metrics dd{font-size:14px}
+  .labels{gap:6px}
+  .labels div{padding:8px 6px}
+  .labels strong{font-size:14px}
+  .labels small{font-size:10px}
+  #events,.network code,.id-line code{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .flow{opacity:0!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="36" height="36" rx="12" fill="#6045ed"/>
+        <path d="m11 26 10-6 10 6-10 6Z" fill="#ffb45d"/>
+        <path d="m11 20 10-6 10 6-10 6Z" fill="#fff"/>
+        <path d="m16 20 5-3 5 3-5 3Z" fill="#6045ed"/>
+        <circle cx="32" cy="11" r="3" fill="#ff9839"/>
+      </svg>
+      <span>Stratum V2 <span class="times">×</span> Arkade</span>
+    </div>
+    <div class="head-nav">
+      <span class="state" id="source"></span>
+      <button class="guide-btn" id="guideBtn">
+        How it works
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 15V9m0-4v2"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="warning" role="status" class="warning" hidden></div>
+  <section class="banner" id="hero" data-phase="starting" data-paid="0" aria-labelledby="headline">
+    <div class="left">
+      <p class="phase-now" id="phaseNow">Step 1 of 5 · Jobs</p>
+      <h1 id="headline" aria-live="polite">Preparing the reserve pool</h1>
+      <p id="detail" class="description"></p>
+      <p class="why-box"><strong>Why this step matters</strong><span id="why"></span></p>
+      <ol id="progress" class="stepper" aria-label="Reserve run stages"></ol>
+      <div id="stage" class="status-label">Bitcoin regtest</div>
+    </div>
+    <figure class="diagram" aria-label="Two rigs send work through stock SRI. Two fixed jobs are backed by 20,000 sats in an Arkade reserve, which pays 1,000 sats to each rig and leaves 18,000 sats after both claims.">
+      <svg viewBox="0 0 620 310" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#dce0f2"/></pattern>
+          <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#1a2452" flood-opacity=".10"/></filter>
+        </defs>
+        <rect x="0" y="0" width="620" height="310" rx="24" fill="#f8f9ff"/>
+        <rect x="0" y="0" width="620" height="310" rx="24" fill="url(#dots)" opacity=".72"/>
+        <text x="62" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#141836">Two rigs</text>
+        <text x="226" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#141836">Stock SRI</text>
+        <g class="svg-node node-rigs" transform="translate(24 88)" filter="url(#nodeShadow)">
+          <rect class="node-body" width="76" height="38" rx="11" fill="#fff" stroke="#c8cde6" stroke-width="2"/>
+          <rect x="9" y="8" width="26" height="5" rx="2.5" fill="#ffb45d"/>
+          <circle cx="62" cy="11" r="3.5" fill="#ff9839"/>
+          <text x="38" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#141836">Rig 01</text>
+          <g transform="translate(0 48)">
+            <rect class="node-body" width="76" height="38" rx="11" fill="#fff" stroke="#c8cde6" stroke-width="2"/>
+            <rect x="9" y="8" width="26" height="5" rx="2.5" fill="#ffb45d"/>
+            <circle cx="62" cy="11" r="3.5" fill="#ff9839"/>
+            <text x="38" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#141836">Rig 02</text>
+          </g>
+        </g>
+        <g class="svg-node node-pool" transform="translate(156 84)" filter="url(#nodeShadow)">
+          <rect class="node-body" width="140" height="116" rx="16" fill="#fff" stroke="#b9bfdd" stroke-width="2"/>
+          <text x="70" y="29" text-anchor="middle" font-size="15" font-weight="700" fill="#141836">Work + jobs</text>
+          <text x="70" y="46" text-anchor="middle" font-size="11" fill="#5d6583">unchanged work path</text>
+          <rect x="14" y="58" width="112" height="22" rx="7" fill="#efedff"/>
+          <circle cx="25" cy="69" r="3" fill="#6045ed"/>
+          <text x="37" y="73" font-size="11" font-weight="700" fill="#4931c7">Job 01 fixed</text>
+          <rect x="14" y="86" width="112" height="22" rx="7" fill="#fff4e8"/>
+          <circle cx="25" cy="97" r="3" fill="#ff9839"/>
+          <text x="37" y="101" font-size="11" font-weight="700" fill="#c66a15">Job 02 fixed</text>
+        </g>
+        <g class="svg-node node-reserve" transform="translate(382 62)" filter="url(#nodeShadow)">
+          <rect class="node-body" width="176" height="178" rx="18" fill="#f8f7ff" stroke="#b6aaf9" stroke-width="2"/>
+          <rect x="14" y="14" width="26" height="26" rx="8" fill="#6045ed"/>
+          <path d="M21 25.5h12m-6-5v11" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <text x="98" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#141836">Arkade reserve</text>
+          <text id="svgReserveNote" x="98" y="45" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6045ed">Waiting for funding</text>
+          <text id="svgBalance" x="88" y="83" text-anchor="middle" font-size="27" font-weight="700" fill="#141836" font-family="Cascadia Code,Consolas,monospace">—</text>
+          <text x="88" y="100" text-anchor="middle" font-size="10.5" fill="#5d6583">sats unspent</text>
+          <line x1="20" y1="114" x2="156" y2="114" stroke="#d9d6f7" stroke-width="1.5"/>
+          <text x="88" y="136" text-anchor="middle" font-size="10.5" font-weight="600" fill="#343b5c">2 × 1,000-sat payouts</text>
+          <text x="88" y="154" text-anchor="middle" font-size="10.5" fill="#4931c7">18,000 stays after both</text>
+        </g>
+        <g class="svg-node node-pay" id="pay1" transform="translate(592 104)">
+          <circle class="node-body" r="14" fill="#fff" stroke="#6045ed" stroke-width="2"/>
+          <path class="pay-check" d="M-5 0l3 3 6-7" stroke="#ff9839" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="592" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5d6583">Rig 01</text>
+        <g class="svg-node node-pay" id="pay2" transform="translate(592 180)">
+          <circle class="node-body" r="14" fill="#fff" stroke="#6045ed" stroke-width="2"/>
+          <path class="pay-check" d="M-5 0l3 3 6-7" stroke="#ff9839" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="592" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5d6583">Rig 02</text>
+        <path class="connector wire wire-work" d="M100 111 C126 111 130 132 156 132"/>
+        <path class="connector wire wire-work" d="M100 159 C126 159 130 148 156 148"/>
+        <path class="connector dashed orange wire wire-job" d="M296 141 C334 141 346 140 382 140"/>
+        <path class="connector wire wire-claim wire-claim1" id="wireClaim1" d="M558 104 C565 104 570 104 578 104"/>
+        <path class="connector wire wire-claim wire-claim2" id="wireClaim2" d="M558 180 C565 180 570 180 578 180"/>
+        <path class="flow flow-work" d="M100 111 C126 111 130 132 156 132"/>
+        <path class="flow flow-work" d="M100 159 C126 159 130 148 156 148"/>
+        <path class="flow flow-job" d="M296 141 C334 141 346 140 382 140"/>
+        <path class="flow flow-claim" id="flowClaim1" d="M558 104 C565 104 570 104 578 104"/>
+        <path class="flow flow-claim" id="flowClaim2" d="M558 180 C565 180 570 180 578 180"/>
+        <path class="arrow" d="M150 127l7 5-7 5"/>
+        <path class="arrow" d="M376 136l7 5-7 5"/>
+        <path class="arrow" d="M572 99l6 5-6 5"/>
+        <path class="arrow" d="M572 175l6 5-6 5"/>
+      </svg>
+      <figcaption class="labels">
+        <div><strong id="heroBalance">—</strong><small>Reserve balance</small></div>
+        <div><strong id="heroSlots">—</strong><small>Fixed job slots</small></div>
+        <div><strong id="heroPaid">—</strong><small>Rigs paid</small></div>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="reserve-band" aria-labelledby="reserveStripTitle">
+    <div class="band-copy">
+      <h2 id="reserveStripTitle">Reserve balance path</h2>
+      <p>Two fixed jobs are paid from one prefunded Arkade contract. Each valid job share releases 1,000 sats to its assigned rig.</p>
+    </div>
+    <ol class="balance-track" id="balanceTrack" aria-label="Reserve balance progression"></ol>
+    <dl class="band-metrics">
+      <div><dt>Fixed jobs</dt><dd id="metricSlots">—</dd></div>
+      <div><dt>Claims paid</dt><dd id="metricPaid">—</dd></div>
+      <div><dt>Extra Bitcoin txs</dt><dd id="metricExtra">—</dd></div>
+    </dl>
+  </section>
+  <main id="main">
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>Rig receipts</h2>
+          <p class="section-sub">Select a rig to inspect its fixed job, share credit, payout and Arkade claim.</p>
+        </div>
+        <small id="rigCount"></small>
+      </div>
+      <div class="table-scroll">
+        <table aria-label="Reserve payouts in satoshis">
+          <thead><tr><th>Rig</th><th>Fixed job</th><th>Payout (sats)</th><th>Receipt</th></tr></thead>
+          <tbody id="rigs"></tbody>
+          <tfoot id="sums"></tfoot>
+        </table>
+      </div>
+      <p id="hint" class="hint"></p>
+      <div class="evidence">
+        <details class="fold" id="fundingFold">
+          <summary>Funding and fixed jobs<small id="shortFunding"></small></summary>
+          <dl id="fundingIds" class="ids"></dl>
+          <p class="explain">The pool funds the reserve. The job root commits each job to its miner’s payout address. The Arkade operator signs each valid payment.</p>
+        </details>
+        <details class="fold" id="servicesFold">
+          <summary>Local pool connections<small id="version"></small></summary>
+          <dl class="network"><div><dt>Stratum V2 pool</dt><dd><code id="pool"></code></dd></div><div><dt>SV1 translator</dt><dd><code id="translator"></code></dd></div></dl>
+          <p class="explain">Stock SRI still handles work. The two rigs connect through local translators for this regtest run; the prefunded Arkade reserve handles their fixed-job payouts.</p>
+        </details>
+        <details class="fold">
+          <summary>Run log<small id="nEvents"></small></summary>
+          <ol id="events"></ol>
+        </details>
+      </div>
+    </section>
+    <aside>
+      <section class="side-card">
+        <div class="section-title"><h2>Reserve rules</h2><small>2 fixed jobs</small></div>
+        <ul class="reserve-facts">
+          <li><strong>20,000 sats committed</strong><p>One Arkade contract backs the two fixed jobs. Each completed job releases 1,000 sats to its assigned rig.</p></li>
+          <li><strong>No pool signature per payment</strong><p>The Arkade operator checks the share and signs the payment to the assigned miner.</p></li>
+          <li><strong>No maturity wait</strong><p>The pool pays from an existing Arkade balance, even if neither miner finds a block.</p></li>
+          <li><strong>Same mining software</strong><p>The reference pool still sends jobs to the rigs and accepts their shares.</p></li>
+          <li><strong>18,000 sats left in reserve</strong><p>The two 1,000-sat payouts leave 18,000 sats unspent in the contract. This lab runs on regtest only.</p></li>
+        </ul>
+      </section>
+      <details class="fold side-card technical" id="checksFold">
+        <summary>Verification details<small id="nChecks"></small></summary>
+        <ul class="checks" id="checks"></ul>
+        <p class="explain" style="padding:0 22px 20px;margin:0">Checks confirm the fixed job root, reserve balance transitions and rig claim receipts for the local run.</p>
+      </details>
+    </aside>
+  </main>
+  <footer class="notice">
+    <strong>Bitcoin regtest.</strong> The pool funds two eligible jobs. Both payments happen offchain.
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="close-line"><h2 id="guideTitle">How the reserve pool works</h2><button class="close" aria-label="Close guide">×</button></div>
+  <h3>One reserve, two fixed jobs</h3>
+  <p class="explain">Stock SRI keeps its usual work path. Before claims open, the pool fixes two job slots, one for Rig 01 and one for Rig 02. Each job pays 1,000 sats from an Arkade reserve contract.</p>
+  <h3>The pool funds the reserve</h3>
+  <p class="explain">One Arkade contract covers both jobs. The balance starts at 20,000 sats, drops to 19,000 after Rig 01 claims, then to 18,000 after Rig 02 claims.</p>
+  <h3>Rigs claim without a pool signature</h3>
+  <p class="explain">The adapter relays each share to Arkade. The operator checks the work against the assigned job and signs a payment to its miner. The contract needs no pool signature or receipt.</p>
+  <h3>No block or maturity wait</h3>
+  <p class="explain">Payments use sats already on Arkade. The pool keeps its usual Bitcoin payout address and can pay miners before it finds a block.</p>
+  <h3>What remains</h3>
+  <p class="explain">After both jobs settle, 18,000 sats remain in the contract. Each miner owns a spendable 1,000-sat output on Arkade.</p>
+</dialog>
+<dialog id="rigPanel" aria-labelledby="rigTitle">
+  <div class="close-line"><h2 id="rigTitle"></h2><button class="close" aria-label="Close rig">×</button></div>
+  <dl class="detail-line">
+    <div><dt>Fixed job</dt><dd id="rigJob"></dd></div>
+    <div><dt>Shares</dt><dd id="rigShares"></dd></div>
+    <div><dt>Payout (sats)</dt><dd id="rigAmount"></dd></div>
+    <div><dt>Receipt</dt><dd id="rigReceipt" class="word"></dd></div>
+  </dl>
+  <p class="explain" id="rigNote"></p>
+  <dl id="rigIds" class="ids"></dl>
+  <p class="hint" id="rigCloseNote"></p>
+</dialog>
+<script id="initial" type="application/json">{"phase":"complete","mode":"reserve","slots":2,"detail":"Both miners received 1,000 sats. The reserve holds 18,000 sats.","version":"499b92f4","pool":"127.0.0.1:57127","translator":"127.0.0.1:57131, 127.0.0.1:57133","height":null,"tip":300,"reward":null,"fee":0,"root":"b11918646f5dd55335f201f89fd6738faf15d5c7ce06b356593963cb89559e83","coinbase":"","batch":"","events":["Preparing Bitcoin Core and the pinned Stratum reference applications.","Building the Arkade Script verifier.","Starting the isolated Bitcoin Core and Arkade operator.","Funding the regtest operator and synchronizing the indexer.","Two rigs received jobs from the reference pool.","The pool funded 20,000 sats. Each job locks in a 1,000-sat payout.","SRI accepted the share from Rig 01.","Rig 01 received 1,000 sats in a miner-owned VTXO.","SRI accepted the share from Rig 02.","Rig 02 received 1,000 sats in a miner-owned VTXO.","Both shares were paid before a block was found.","Both miners received 1,000 sats. The reserve holds 18,000 sats."],"checks":[{"name":"Two Stratum V2 channels","pass":true},{"name":"Funded reserve and two committed destinations","pass":true},{"name":"Rig 01 payout and reserve change","pass":true},{"name":"Rig 02 payout and reserve change","pass":true},{"name":"Unchanged Bitcoin tip and mempool","pass":true},{"name":"Independent transcript replay","pass":true}],"rows":[{"name":"Rig 01","key":"4d1ba87f25306a6cfe38e5c0484c797954fda8741c2bf434b52f32d667afde67","shares":1,"amount":1000,"claim":"20a0205299f051cf168cb7ee3e20ae30f18c4baacb8f85e284cd6dbae03b1dd4"},{"name":"Rig 02","key":"b9bdddafa0aa6a13d14688561bdee1b66c57ad0641c9b113de2143b10e42a273","shares":1,"amount":1000,"claim":"bbae7d2324d203ad77e761a83e719da36dfe6b401b6f7fe9d7a6610082053111"}],"balance":18000,"funding":"a6af4c19a9db2135ea66bf196421a83b3ce45f555bad8317f25402d5787fd50e","extraBitcoinTxs":0}</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const set=(id,x)=>{const el=byId(id);if(el&&el.textContent!==String(x))el.textContent=x};
+const esc=x=>String(x??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const valid=x=>Number.isSafeInteger(x)&&x>=0;
+const fmt=x=>valid(x)?x.toLocaleString('en-US'):'—';
+const short=x=>x?String(x).slice(0,7)+'…'+String(x).slice(-6):'';
+const sum=(list,field)=>list.reduce((v,r)=>v+(valid(r&&r[field])?r[field]:0),0);
+const local=location.protocol==='file:';
+const loopbackHost=()=>['127.0.0.1','localhost','::1','[::1]'].includes(location.hostname);
+const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+const cube='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><path d="M2 5.8 10 1.6l8 4.2L10 10Z" fill="#ffc48c"/><path d="M2 5.8v8.4l8 4.2 8-4.2V5.8M10 10v8.4" stroke="#6045ed"/></svg>';
+const checkMark='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 8.3 2.8 2.8 6.2-6.2"/></svg>';
+const STAGES=[{label:'Jobs'},{label:'Reserve'},{label:'Rig 01'},{label:'Rig 02'},{label:'Complete'}];
+const BALANCE_STEPS=[
+  {value:20000,label:'20,000',note:'Reserve committed'},
+  {value:19000,label:'19,000',note:'After Rig 01'},
+  {value:18000,label:'18,000',note:'After Rig 02'}
+];
+const HEADLINES={starting:'Preparing the reserve pool',mining:'Both rigs have jobs',funded:'20,000 sats committed to Arkade',claiming:'Paying for valid shares',complete:'Reserve payouts complete',error:'Reserve run stopped'};
+let state={},selectedKey=null,lastRows='',stageKey='',balanceKey='',recordedRun=local,refreshing=false;
+const idField=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd class="id-line">'+(value?'<code>'+esc(value)+'</code><button class="copy" aria-label="Copy '+esc(label)+'">Copy</button>':'<small>Pending</small>')+'</dd></div>';
+
+function stageIndex(phase,rows){
+  if(phase==='starting')return 0;
+  if(phase==='mining')return 1;
+  if(phase==='funded')return 2;
+  if(phase==='claiming'){
+    const paid=rows.filter(r=>r&&r.claim).length;
+    return paid>=2?4:paid===1?3:2;
+  }
+  if(phase==='complete')return 4;
+  return 0;
+}
+function errorStage(s,rows){
+  if(rows.length&&rows.every(r=>r&&r.claim)&&valid(s.balance)&&s.balance===18000)return 4;
+  if(rows.some(r=>r&&r.claim))return 3;
+  if(s.funding)return 2;
+  if(s.root)return 1;
+  return 0;
+}
+function defaultDetail(phase){
+  if(phase==='starting')return 'Preparing Bitcoin regtest, the stock SRI pool, the Arkade reserve contract and its two fixed jobs.';
+  if(phase==='mining')return 'Stock SRI has issued both fixed jobs. Fresh work arrives before the 20,000-sat reserve is funded.';
+  if(phase==='funded')return '20,000 sats are committed to the Arkade reserve. Both fixed jobs can now settle their 1,000-sat payouts.';
+  if(phase==='claiming')return 'The adapter relays both shares to Arkade for payment.';
+  if(phase==='complete')return 'Both fixed jobs settled from the Arkade reserve.';
+  if(phase==='error')return 'The reserve run stopped before both claims settled.';
+  return '';
+}
+function whyFor(s,ctx){
+  const {phase,rows,slots,paid,balance}=ctx;
+  if(phase==='error')return 'The run stopped before both reserve claims settled. The last known contract state and run log remain visible here.';
+  if(phase==='starting')return 'The local runner is starting Bitcoin regtest, stock SRI and the Arkade operator. Both fixed jobs are issued before the 20,000-sat reserve is funded.';
+  if(phase==='mining')return 'Stock SRI is issuing fresh work for the two fixed jobs. Neither job can claim until the 20,000-sat Arkade reserve is committed.';
+  if(phase==='funded')return 'The pool funded 20,000 sats. Arkade can now pay each eligible share without a pool signature.';
+  if(phase==='claiming'){
+    const total=rows.length||slots||0;
+    if(paid===0)return 'The reserve is funded and both fixed jobs are ready. Each valid share releases 1,000 sats to its assigned rig, with no pool signature.';
+    return fmt(paid)+' of '+fmt(total)+' rigs have claimed. Each completed fixed job releases 1,000 sats and lowers the reserve balance.';
+  }
+  if(phase==='complete'){
+    if(valid(balance)&&balance===18000&&paid===2)return 'Each miner owns a spendable Arkade output. No block was needed, and the pool signed neither payment.';
+    return valid(balance)?'Both fixed jobs finished. The final reserve balance is '+fmt(balance)+' sats.':'Both fixed jobs finished.';
+  }
+  return '';
+}
+function renderBalance(balance,complete){
+  let html='';
+  for(const step of BALANCE_STEPS){
+    let cls='upcoming';
+    if(complete)cls='done';
+    else if(valid(balance)){
+      if(balance===step.value)cls='current';
+      else if(balance<step.value)cls='done';
+    }
+    html+='<li class="balance-node '+cls+'"'+(cls==='current'?' aria-current="step"':'')+'><strong>'+step.label+'</strong><span>'+step.note+'</span></li>';
+  }
+  if(balanceKey!==html){balanceKey=html;byId('balanceTrack').innerHTML=html;}
+}
+function rigDetails(i){
+  const r=Array.isArray(state.rows)?state.rows[i]:null;
+  if(!r)return;
+  selectedKey=r.key||String(i);
+  set('rigTitle',r.name||'Rig 0'+(i+1));
+  set('rigJob','Job 0'+(i+1));
+  set('rigShares',valid(r.shares)?fmt(r.shares):'—');
+  set('rigAmount',valid(r.amount)?fmt(r.amount):'—');
+  set('rigReceipt',r.claim?'Paid':'Pending');
+  const phase=state.phase||'starting';
+  if(r.claim){
+    set('rigNote',"Arkade recorded this rig's fixed-job payout. The pool provided the fixed job and funded the reserve, then signed nothing for this claim.");
+    set('rigCloseNote','The 1,000-sat payout comes from the prefunded Arkade reserve contract.');
+  }else if(phase==='funded'||phase==='claiming'){
+    set('rigNote',"Waiting for the proof of work. The adapter can submit it to Arkade without a pool signature.");
+    set('rigCloseNote','The receipt appears here when Arkade credits the 1,000-sat fixed-job payout.');
+  }else{
+    set('rigNote','The receipt appears after this fixed job produces a valid share and the Arkade reserve is funded.');
+    set('rigCloseNote','The two fixed jobs share one 20,000-sat Arkade reserve; 18,000 sats remains after both claims.');
+  }
+  byId('rigIds').innerHTML=idField('Rig x-only key',r.key)+idField('Claim transaction ID',r.claim)+idField('Fixed job root',state.root);
+}
+function render(s){
+  state=s;
+  const rows=Array.isArray(s.rows)?s.rows:[];
+  const checks=Array.isArray(s.checks)?s.checks:[];
+  const events=Array.isArray(s.events)?s.events:[];
+  const phase=HEADLINES[s.phase]?s.phase:'starting';
+  const error=phase==='error',complete=phase==='complete',end=complete||error;
+  const paid=rows.filter(r=>r&&r.claim).length;
+  const slots=valid(s.slots)&&s.slots>0?s.slots:(rows.length||null);
+  const balance=valid(s.balance)?s.balance:null;
+  const idx=error?errorStage(s,rows):stageIndex(phase,rows);
+  recordedRun=local||(end&&!loopbackHost());
+  const sourceLabel=recordedRun?'Recorded run':end?'Final state':'Live run';
+  byId('source').dataset.mode=recordedRun?'saved':end?(error?'error':'saved'):'live';
+  set('source',sourceLabel);
+  set('headline',HEADLINES[phase]||'Reserve status');
+  set('detail',s.detail||defaultDetail(phase));
+  set('why',whyFor(s,{phase,rows,slots,paid,balance}));
+  byId('hero').dataset.phase=phase;
+  const stepNo=complete?STAGES.length:Math.min(idx+1,STAGES.length);
+  set('phaseNow',error?'Run stopped':'Step '+stepNo+' of '+STAGES.length+' · '+STAGES[Math.min(idx,STAGES.length-1)].label);
+  const progress=STAGES.map((stage,i)=>{
+    let cls;
+    if(complete)cls='done';
+    else if(error)cls=i<idx?'done':i===idx?'error':'upcoming';
+    else cls=i<idx?'done':i===idx?'current':'upcoming';
+    return '<li class="stage '+cls+'"'+(cls==='current'?' aria-current="step"':'')+'><span class="stage-head"><span class="stage-num">'+(i+1)+'</span><span class="stage-name">'+esc(stage.label)+'</span></span><span class="stage-track"><i></i></span></li>';
+  }).join('');
+  if(stageKey!==progress){stageKey=progress;byId('progress').innerHTML=progress;}
+  let stageLine='Bitcoin regtest';
+  if(error)stageLine+=' · stopped';
+  else if(valid(s.tip))stageLine+=' · tip '+fmt(s.tip);
+  if(valid(slots))stageLine+=' · '+fmt(slots)+' fixed jobs';
+  if(valid(s.extraBitcoinTxs))stageLine+=' · '+fmt(s.extraBitcoinTxs)+' extra txs';
+  set('stage',stageLine);
+  set('heroBalance',valid(balance)?fmt(balance):'—');
+  set('heroSlots',valid(slots)?fmt(slots):'—');
+  set('heroPaid',rows.length?fmt(paid)+' / '+fmt(rows.length):'—');
+  set('svgBalance',valid(balance)?fmt(balance):'—');
+  let reserveNote='Waiting for funding';
+  if(error)reserveNote='Run stopped';
+  else if(complete)reserveNote='Both fixed jobs paid';
+  else if(phase==='claiming')reserveNote='Claims open · no pool signature';
+  else if(phase==='funded'||valid(s.funding))reserveNote='Approved · 2 jobs fixed';
+  set('svgReserveNote',reserveNote);
+  const p1=!!(rows[0]&&rows[0].claim),p2=!!(rows[1]&&rows[1].claim);
+  byId('pay1').classList.toggle('paid',p1);
+  byId('pay2').classList.toggle('paid',p2);
+  for(const [id,on] of [['wireClaim1',p1],['wireClaim2',p2],['flowClaim1',p1],['flowClaim2',p2]])byId(id).classList.toggle('paid',on);
+  byId('hero').dataset.paid=String(paid);
+  renderBalance(balance,complete);
+  set('metricSlots',valid(slots)?fmt(slots):'—');
+  set('metricPaid',rows.length?fmt(paid)+' / '+fmt(rows.length):'—');
+  set('metricExtra',valid(s.extraBitcoinTxs)?fmt(s.extraBitcoinTxs):'—');
+  set('rigCount',rows.length?fmt(rows.length)+' fixed jobs':'');
+  const rowKey=JSON.stringify(rows);
+  if(lastRows!==rowKey){
+    lastRows=rowKey;
+    const focus=document.activeElement?.closest('#rigs [data-index]')?.dataset.index;
+    byId('rigs').innerHTML=rows.length?rows.map((r,i)=>{
+      const name=(r&&r.name)||('Rig 0'+(i+1));
+      const shareText=r&&r.shares?fmt(r.shares)+' valid share'+(r.shares===1?'':'s'):'Waiting for share';
+      return '<tr data-index="'+i+'"><td><button class="miner" aria-label="Inspect '+esc(name)+'">'+cube+'<span>'+esc(name)+'</span></button></td>'+
+        '<td><div class="job-cell"><strong>Job 0'+(i+1)+'</strong><small>'+esc(shareText)+'</small></div></td>'+
+        '<td class="amount">'+(r&&valid(r.amount)?fmt(r.amount):'—')+'</td>'+
+        '<td><span class="claim '+(r&&r.claim?'paid':'')+'">'+(r&&r.claim?'Paid':'Pending')+(r&&r.claim?checkMark:chev)+'</span></td></tr>';
+    }).join(''):'<tr><td class="empty" colspan="4">Rig receipts appear when the two fixed jobs are issued.</td></tr>';
+    if(focus!=null)byId('rigs').querySelector('[data-index="'+focus+'"] button')?.focus({preventScroll:true});
+  }
+  const paidRows=rows.filter(r=>r&&r.claim);
+  const paidAmount=paidRows.length&&paidRows.every(r=>valid(r.amount))?sum(paidRows,'amount'):null;
+  const settleLabel=!rows.length?'':paid===rows.length?'Settled':paid?'In progress':'Pending';
+  byId('sums').innerHTML=rows.length?'<tr><td>Paid from reserve</td><td>'+fmt(paid)+' / '+fmt(rows.length)+' jobs</td><td class="amount">'+fmt(paidAmount)+'</td><td>'+settleLabel+'</td></tr>':'';
+  set('hint',rows.length?'Select a rig to inspect its fixed job, payout amount, rig key and Arkade claim.':'Rig receipts appear when the two fixed jobs are issued.');
+  if(byId('rigPanel').open){
+    const index=rows.findIndex((r,i)=>(r&&(r.key||String(i)))===selectedKey);
+    if(index>=0)rigDetails(index);
+    else byId('rigPanel').close();
+  }
+  set('shortFunding',s.funding?short(s.funding):(s.root?'Root '+short(s.root):'Pending'));
+  byId('fundingIds').innerHTML=idField('Arkade reserve funding ID',s.funding)+idField('Fixed job root',s.root);
+  set('version',s.version?'SRI '+s.version:'');
+  set('pool',s.pool||'Pending');
+  set('translator',s.translator||'Pending');
+  const passed=checks.filter(c=>c&&c.pass).length,failed=checks.length-passed;
+  set('nChecks',checks.length?(failed?fmt(failed)+' failed':fmt(passed)+' passed'):'');
+  byId('checks').innerHTML=checks.length?checks.map(c=>'<li class="'+(c.pass?'':'bad')+'"><span class="mark" aria-label="'+(c.pass?'Passed':'Failed')+'">'+(c.pass?'✓':'×')+'</span><span>'+esc(c.name)+'</span></li>').join(''):'<li><small>Verification checks appear as the run finishes.</small></li>';
+  set('nEvents',events.length?fmt(events.length)+(events.length===1?' event':' events'):'');
+  byId('events').innerHTML=events.length?events.map(e=>'<li>'+esc(e)+'</li>').join(''):'<li>Waiting for the first event.</li>';
+  const warn=byId('warning');
+  if(error){warn.hidden=false;warn.textContent=s.detail||'The reserve run stopped before both claims settled. The last known state remains visible.';}
+  else if(failed){warn.hidden=false;warn.textContent='A verification check failed. Open Verification details to inspect it.';}
+  else{warn.hidden=true;warn.textContent='';}
+}
+byId('rigs').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-index]');
+  if(tr){rigDetails(Number(tr.dataset.index));byId('rigPanel').showModal();}
+});
+byId('guideBtn').onclick=()=>byId('guide').showModal();
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');
+  if(!b)return;
+  const code=b.previousElementSibling;
+  try{
+    await navigator.clipboard.writeText(code.textContent);
+    b.textContent='Copied';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(code);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    b.textContent=document.execCommand('copy')?'Copied':'Selected';
+  }
+  setTimeout(()=>b.textContent='Copy',1700);
+});
+function poll(){
+  if(!recordedRun&&!['complete','error'].includes(state.phase))setTimeout(refresh,2000);
+}
+async function refresh(){
+  if(refreshing)return;
+  refreshing=true;
+  try{
+    const res=await fetch('/state.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!res.ok)throw Error('Missing run state');
+    const data=await res.json();
+    if(JSON.stringify(data)!==JSON.stringify(state)||!byId('warning').hidden)render(data);
+  }catch{
+    byId('source').dataset.mode='stale';
+    set('source','Reconnecting');
+    const warn=byId('warning');
+    warn.textContent='The local runner is unreachable. Showing the last known state while reconnecting.';
+    warn.hidden=false;
+  }finally{refreshing=false;}
+  poll();
+}
+try{render(JSON.parse(byId('initial').textContent))}
+catch{render({phase:'starting',mode:'reserve',slots:2,detail:local?'Open the reserve report generated by the local runner to see this run.':'Connecting to the local reserve runner.',events:[],checks:[],rows:[]})}
+poll();
+</script>
+</body>
+</html>

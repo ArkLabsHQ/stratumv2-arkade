@@ -1,0 +1,56 @@
+pragma arkade ^0.2.0;
+
+contract ReserveLedger(pubkey rescue, bytes32 jobsRoot, int limit) {
+  @allow(unsigned-spend-path, "Committed work pays its fixed miner program and reduces the same reserve.")
+  function credit(int slot, bytes32 minerProgram, bytes prefix, bytes nonce, bytes proof) {
+    require(tx.numInputs == 1 && this.activeInputIndex == 0);
+    require(limit == 2);
+    require(slot >= 0 && slot < 2);
+    require(size(prefix) == 76);
+    require(size(nonce) == 4);
+    require(size(proof) == 32);
+
+    bytes32 job = sha256(0x01 + int2bytes(slot, 4) + minerProgram + prefix);
+    if ((slot >> 0) % 2 == 0) {
+      job = sha256(0x02 + job + proof);
+    } else {
+      job = sha256(0x02 + proof + job);
+    }
+    require(job == jobsRoot);
+
+    let header = prefix + nonce;
+    let highByte = bytes2uint(substr(hash256(header), 31, 1));
+    require(highByte >= 128 && highByte < 192);
+
+    bytes previous = 0x000000000000;
+    if (tx.inputs[0].packet.has(114)) {
+      previous = tx.inputs[0].packet(114);
+    }
+    require(size(previous) == 6);
+    let count = bytes2uint(substr(previous, 2, 4));
+    require(count >= 0 && count < limit);
+    require(substr(previous, slot, 1) == 0x00);
+    let next = substr(previous, 0, slot) + 0x01 + substr(previous, slot + 1, 1 - slot);
+    require(tx.packet(114) == next + int2bytes(count + 1, 4));
+
+    require(tx.input.current.value == 20000 - count * 1000);
+    require(tx.numOutputs == 4);
+    let pay = tx.outputs[0].script;
+    require(pay.version == 1 && size(pay.program) == 32 && pay.program == minerProgram);
+    require(tx.outputs[0].value == 1000);
+    require(tx.outputs[1].script == tx.input.current.script);
+    require(tx.outputs[1].value == tx.input.current.value - 1000);
+    require(tx.outputs[2].script.version == -1 && tx.outputs[2].value == 0);
+    let anchor = tx.outputs[3].script;
+    require(anchor.version == 1 && anchor.program == 0x4e73 && tx.outputs[3].value == 0);
+  }
+
+  function credit(signature op) tapscript {
+    require(checkSig(op, tweak(operator, credit)));
+  }
+
+  function exit(signature owner) tapscript {
+    require(older(blocks(5)));
+    require(checkSig(owner, rescue));
+  }
+}
