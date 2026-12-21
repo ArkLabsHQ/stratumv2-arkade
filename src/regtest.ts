@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { hex } from '@scure/base';
 import {
@@ -15,6 +15,7 @@ export const IMAGE = 'btcpayserver/bitcoin:32.1';
 export const VM = join(ROOT, '.bin', process.platform === 'win32' ? 'arkvm.exe' : 'arkvm');
 export const FAUCET = '0020' + Buffer.from(sha256Bytes(Uint8Array.of(0x51))).toString('hex');
 export const BLOCK_FEE = 12_345;
+const vmBuildCache = new Set<string>();
 
 export function withCore<T>(fn: (rpc: (method: string, ...args: any[]) => any) => T): T {
   const cid = execFileSync('docker', [
@@ -268,12 +269,35 @@ export function checkExits(rpc: any, record: AnyRecord, wallets: ContractEngine[
 }
 
 export function buildVm(): void {
+  const mode = process.env.ARKADE_VM_BUILD?.trim().toLowerCase() === 'docker' ? 'docker' : 'auto';
+  if (vmBuildCache.has(mode) && existsSync(VM)) return;
   mkdirSync(join(ROOT, '.bin'), { recursive: true });
-  const result = spawnSync('go', ['build', '-C', 'vm', '-o', VM, '.'], {
-    cwd: ROOT, stdio: 'inherit',
+  if (mode === 'auto') {
+    const native = spawnSync('go', ['build', '-C', 'vm', '-o', VM, '.'], {
+      cwd: ROOT, stdio: 'inherit',
+    });
+    if (!native.error && native.status === 0 && existsSync(VM)) {
+      vmBuildCache.add(mode);
+      return;
+    }
+    console.warn('Local Go build unavailable; falling back to Docker BuildKit.');
+  }
+  const goos = process.platform === 'win32' ? 'windows' : process.platform;
+  const goarch = process.arch === 'x64' ? 'amd64' : process.arch;
+  check((goos === 'windows' || goos === 'linux' || goos === 'darwin') &&
+    (goarch === 'amd64' || goarch === 'arm64'),
+    `unsupported host platform ${process.platform}/${process.arch}`);
+  console.log('Building Arkade VM with Docker BuildKit.');
+  const result = spawnSync('docker', [
+    'build', '--build-arg', `GOOS=${goos}`, '--build-arg', `GOARCH=${goarch}`,
+    '--output', 'type=local,dest=.bin', '-f', 'vm/Dockerfile', 'vm',
+  ], {
+    cwd: ROOT, stdio: 'inherit', env: { ...process.env, DOCKER_BUILDKIT: '1' },
   });
-  if (result.error) throw result.error;
-  check(result.status === 0, 'go build failed');
+  if (result.error) throw new Error(`Docker VM build failed to start: ${result.error.message}`);
+  check(result.status === 0, `Docker VM build failed with exit ${result.status}`);
+  check(existsSync(VM) && statSync(VM).size > 0, `Docker VM build did not produce ${VM}`);
+  vmBuildCache.add(mode);
 }
 
 export function main(): void {

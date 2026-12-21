@@ -79,23 +79,23 @@
     {
       short: 'Connect', label: 'Connect', note: '3 SV2 channels',
       kind: 'SETUP', title: 'Three rigs open Stratum V2 channels',
-      text: 'Each local rig uses its own SRI SV1 translator. The translators open separate SV2 extended channels to the pinned Stratum reference pool.',
-      state: 'SV2 channels: 3 · SRI revision 499b92f4',
+      text: 'Each simulated rig connects through its own SRI SV1 translator. The translators open separate SV2 extended channels to the pinned reference pool, whose opening contract commits to 96 allowed slots.',
+      state: 'SV2 channels: 3 · 96 allowed slots · SRI revision 499b92f4',
       pool: 0, credits: 0, accepted: [0, 0, 0], credited: [0, 0, 0],
       amounts: false, claims: false, recovered: false,
     },
     {
       short: 'Score', label: 'Score shares', note: 'SRI accepts 5',
       kind: 'SCORING', title: 'SRI accepts five shares',
-      text: 'Rig 01 submits three scoring shares, Rig 02 submits two, and Rig 03 waits on its single submission. The pool uses Bitcoin Core over IPC for the shared template.',
+      text: 'In this recovery capture, Rig 01 submits three scoring shares and Rig 02 submits two. Rig 03 is selected for the omission test. The pool uses Bitcoin Core over IPC for the shared template.',
       state: 'accepted = 5 · pool accounting is offchain',
       pool: 5, credits: 5, accepted: [3, 2, 0], credited: [3, 2, 0],
       amounts: false, claims: false, recovered: false,
     },
     {
       short: 'Omit', label: 'Ignore share', note: 'No upstream ack',
-      kind: 'OMITTED', title: 'The pool logs and drops Rig 03’s share',
-      text: 'The fault patch matches the selected extranonce, writes the complete incoming message to the pool log, and returns before normal share handling. Rig 03’s share never enters the pool’s accounting.',
+      kind: 'OMITTED', title: 'The recovery-only patch drops Rig 03’s share',
+      text: 'The test patch matches the selected extranonce, logs the incoming message, and returns before normal share handling. Rig 03’s share never enters SRI accounting.',
       state: 'SRI_LAB_IGNORED slot = 2\nshare = ' + short(ignored.hash),
       pool: 5, credits: 5, accepted: [3, 2, 0], credited: [3, 2, 0],
       amounts: false, claims: false, recovered: false, alert: true,
@@ -103,7 +103,7 @@
     {
       short: 'Credit', label: 'Direct credit', note: 'No pool signature',
       kind: 'DIRECT CREDIT', title: 'Rig 03 submits the same header to Arkade',
-      text: 'The SRI pool is paused. Rig 03 sends its original 80-byte header and slot proof to the keyless Arkade client. ShareLedger.credit verifies the work and records slot 2 without any pool signature.',
+      text: 'During the capture, SRI is paused. Rig 03 sends its original 80-byte header and slot proof to the keyless Arkade client. ShareLedger.credit verifies the work and records slot 2 without any pool signature.',
       state: 'bitmap[2] 0 → 1 · count 5 → 6\nledger tx ' + short(directView.ledgerTx),
       pool: 5, credits: 6, accepted: [3, 2, 0], credited: [3, 2, 1],
       amounts: false, claims: false, recovered: true,
@@ -111,7 +111,7 @@
     {
       short: 'Close', label: 'Close ledger', note: '6 credits · 0 txs',
       kind: 'LEDGER CLOSED', title: 'Six credits, zero Bitcoin accounting transactions',
-      text: 'The successor VTXO keeps the same 20,000-sat balance and script while updating the 128-byte bitmap and four-byte count. The Bitcoin tip and mempool sequence stay unchanged.',
+      text: 'The successor VTXO keeps the same 20,000-sat balance and script while updating the 128-byte bitmap and four-byte count. The Bitcoin tip and mempool stay unchanged throughout this accounting window.',
       state: 'accounts = 6 · bitcoin txs = 0\nledger ' + short(directView.ledgerTx),
       pool: 5, credits: 6, accepted: [3, 2, 0], credited: [3, 2, 1],
       amounts: true, claims: false, recovered: true,
@@ -119,7 +119,7 @@
     {
       short: 'Mine', label: 'Find block', note: 'Workers verify payout',
       kind: 'WINNING BLOCK', title: 'Workers verify the payout and SRI finds the block',
-      text: 'The six credited slots determine the payout vector. All three workers rebuild the exact payout contract before hashing. Rig 01 submits the winning header and Core accepts block 301 with one spendable Taproot contract output.',
+      text: 'The six credited slots determine the payout vector. All three workers rebuild the exact payout contract before hashing. Rig 01’s winning header is accepted at block 301 with one spendable Taproot contract output.',
       state: 'coinbase #301 · 3 workers verified\ntxid ' + short(direct.coinbase),
       pool: 5, credits: 6, accepted: [3, 2, 0], credited: [3, 2, 1],
       amounts: true, claims: false, recovered: true,
@@ -127,7 +127,7 @@
     {
       short: 'Board', label: 'Board reward', note: '1 claim VTXO',
       kind: 'MATURITY', title: 'After 100 blocks, the coinbase boards into one claim VTXO',
-      text: 'The 1,250,000,000-sat coinbase spends after maturity into one Arkade batch with a 2,000-sat fee. The claim contract stores the unpaid miner root, and each miner signs a destination-bound claim.',
+      text: 'After maturity, the 1,250,000,000-sat coinbase is spent into one Arkade batch with a 2,000-sat fee. The claim contract stores the unpaid miner root, and each miner signs a destination-bound claim.',
       state: 'batch ' + short(direct.batch) + '\nclaims = 3 · remaining = 0',
       pool: 5, credits: 6, accepted: [3, 2, 0], credited: [3, 2, 1],
       amounts: true, claims: true, recovered: true,
@@ -135,7 +135,7 @@
     {
       short: 'Exit', label: 'Independent exit', note: 'Operator offline',
       kind: 'INDEPENDENT EXIT', title: 'Arkade operator stopped; Rig 03 withdraws on Bitcoin',
-      text: 'The runner stops arkd, its signer, and its wallet, then publishes the saved unroll path with fee sponsorship. Rig 03 spends its own CSV exit after five blocks and receives 208,332,000 sats on Bitcoin regtest.',
+      text: 'In the recovery capture, the runner stops arkd, its signer, and its wallet, then publishes the saved unroll path with fee sponsorship. Rig 03 spends its CSV exit after five blocks and receives 208,332,000 sats on Bitcoin regtest.',
       state: 'withdrawal ' + short(direct.withdrawal) + '\nwithdrawn = 208,332,000 sats',
       pool: 5, credits: 6, accepted: [3, 2, 0], credited: [3, 2, 1],
       amounts: true, claims: true, recovered: true,
@@ -157,7 +157,9 @@
 
   function initSteps() {
     if (stepsBuilt) return;
-    byId('stepRail').innerHTML = stepInfo.map((item, index) =>
+    const rail = byId('stepRail');
+    if (!rail) return;
+    rail.innerHTML = stepInfo.map((item, index) =>
       `<li><button class="step-btn" data-step="${index}" aria-pressed="false">` +
       `<span class="step-num">${String(index + 1).padStart(2, '0')}</span>` +
       `<strong>${esc(item.short)}</strong><small>${esc(item.note)}</small></button></li>`,
@@ -166,7 +168,9 @@
   }
 
   function updateSteps() {
-    for (const button of byId('stepRail').querySelectorAll('.step-btn')) {
+    const rail = byId('stepRail');
+    if (!rail) return;
+    for (const button of rail.querySelectorAll('.step-btn')) {
       const index = Number(button.dataset.step);
       const active = index === step;
       button.classList.toggle('is-active', active);
@@ -175,41 +179,9 @@
     }
   }
 
-  const topologySteps = [
-    { stages: ['rigs', 'sri', 'ledger', 'reward'], flows: ['sv1', 'sv2', 'payout'], alert: false },
-    { stages: ['rigs', 'sri'], flows: ['sv1', 'sv2'], alert: false },
-    { stages: ['rigs', 'sri'], flows: ['sv2'], alert: true },
-    { stages: ['ledger'], flows: ['sv2'], alert: false },
-    { stages: ['ledger'], flows: [], alert: false },
-    { stages: ['sri', 'reward'], flows: ['payout'], alert: false },
-    { stages: ['reward'], flows: ['payout'], alert: false },
-    { stages: ['ledger', 'reward'], flows: ['payout'], alert: false },
-  ];
-
-  function updateTopology(animate) {
-    const topology = byId('topology');
-    if (!topology) return;
-    const active = topologySteps[step] || topologySteps[0];
-    topology.dataset.step = String(step);
-    for (const column of topology.querySelectorAll('[data-stage]')) {
-      column.classList.toggle('is-current', active.stages.includes(column.dataset.stage));
-    }
-    for (const connector of topology.querySelectorAll('[data-flow]')) {
-      connector.classList.toggle('is-flowing', active.flows.includes(connector.dataset.flow));
-    }
-    const rigAlert = topology.querySelector('.topo-node-accent');
-    if (rigAlert) rigAlert.classList.toggle('is-alert', active.alert);
-    if (!animate || !motionOk()) return;
-    [...topology.querySelectorAll('.topo-column.is-current .topo-node')].forEach((node, index) => {
-      flash(node, [
-        { transform: 'translateY(1px) scale(.985)' },
-        { transform: 'translateY(-2px) scale(1.015)' },
-        { transform: 'translateY(-2px) scale(1)' },
-      ], { duration: 420, delay: index * 35 });
-    });
-  }
-
   function renderIdList() {
+    const list = byId('idList');
+    if (!list) return;
     const claim = direct.rows.find(row => row.name === 'Rig 03')?.claim;
     const items = [
       ['Ignored share hash', ignored.hash],
@@ -217,14 +189,16 @@
       ['Rig 03 claim tx', claim],
       ['Bitcoin withdrawal', direct.withdrawal],
     ];
-    byId('idList').innerHTML = items.map(([label, value]) =>
+    list.innerHTML = items.map(([label, value]) =>
       `<div class="id-row"><span>${esc(label)}</span><code title="${esc(value)}">${esc(short(value, 10, 6))}</code>` +
       `<button class="copy-btn" data-copy="${esc(value)}">Copy</button></div>`,
     ).join('');
   }
 
   function initDemoTable() {
-    byId('demoRows').innerHTML = rigs.map((rig, index) =>
+    const body = byId('demoRows');
+    if (!body) return;
+    body.innerHTML = rigs.map((rig, index) =>
       `<tr data-rig="${index}">` +
       `<td class="rig"><span class="rig-name">${esc(rig.name)}</span><span class="rig-extra"></span></td>` +
       `<td class="accepted"></td><td class="credited"></td><td class="amount"></td><td class="claim"></td></tr>`,
@@ -232,7 +206,9 @@
   }
 
   function updateDemoTable(info, animate) {
-    const rows = byId('demoRows').rows;
+    const body = byId('demoRows');
+    if (!body) return;
+    const rows = body.rows;
     rigs.forEach((rig, index) => {
       const row = rows[index];
       const previous = demoRowsState[index] || (demoRowsState[index] = {});
@@ -298,6 +274,10 @@
   }
 
   function renderDemo() {
+    const required = ['demoProgress', 'demoProgressBar', 'detailKind', 'detailTitle', 'detailText',
+      'stateCode', 'accountingPill', 'poolCount', 'creditCount', 'recoveredAmount', 'demoNote',
+      'demoRows', 'stepRail'];
+    if (!required.every(id => byId(id)) || !document.querySelector('.detail-panel')) return;
     const info = stepInfo[step];
     const animate = demoRendered;
     initSteps();
@@ -342,16 +322,17 @@
     setText(byId('creditCount'), fmt(info.credits), animate);
     setText(byId('recoveredAmount'), info.recovered ? fmt(directView.amount) : '—', animate);
     setText(byId('demoNote'), step === 7
-      ? 'Recovered: Rig 03 withdrew 208,332,000 sats after a 1,000-sat miner fee. Share accounting used zero Bitcoin transactions.'
+      ? 'Recorded recovery: Rig 03 withdrew 208,332,000 sats after a 1,000-sat miner fee. Share accounting used zero Bitcoin transactions.'
       : 'Every credit is an Arkade state transition; only the mined reward, boarding, and final withdrawal use Bitcoin.', animate);
     updateDemoTable(info, animate);
-    updateTopology(animate);
     demoRendered = true;
   }
 
   function stopDemo() {
     if (demoTimer) clearInterval(demoTimer);
     demoTimer = null;
+    if (loopTimer) clearTimeout(loopTimer);
+    loopTimer = null;
   }
 
   function startDemo() {
@@ -363,7 +344,7 @@
     demoTimer = setInterval(() => {
       if (step >= 7) {
         stopDemo();
-        if (byId('autoLoop').checked) loopTimer = setTimeout(startDemo, 1800);
+        if (byId('autoLoop')?.checked) loopTimer = setTimeout(startDemo, 1800);
         return;
       }
       step += 1;
@@ -371,18 +352,18 @@
     }, 1500);
   }
 
-  byId('demoRun').addEventListener('click', startDemo);
-  byId('demoStep').addEventListener('click', () => {
+  byId('demoRun')?.addEventListener('click', startDemo);
+  byId('demoStep')?.addEventListener('click', () => {
     stopDemo();
     step = Math.min(7, step + 1);
     renderDemo();
   });
-  byId('demoReset').addEventListener('click', () => {
+  byId('demoReset')?.addEventListener('click', () => {
     stopDemo();
     step = 0;
     renderDemo();
   });
-  byId('stepRail').addEventListener('click', event => {
+  byId('stepRail')?.addEventListener('click', event => {
     const button = event.target.closest('[data-step]');
     if (!button) return;
     stopDemo();
@@ -438,12 +419,13 @@
 
   function renderCalculator(animate = calculatorReady) {
     const range = byId('windowRange');
+    const list = byId('allocationList');
+    if (!range || !list || !DATA.many || !Array.isArray(DATA.many.window)) return;
     const n = Number(range.value);
     const windowKeys = DATA.many.window.slice(0, n);
     const units = splitWindow(windowKeys, DATA.many.reward, DATA.many.fee);
     const net = DATA.many.reward - DATA.many.fee;
     const maxAmount = Math.max(...units.map(unit => unit.amount), 1);
-    const list = byId('allocationList');
     const keys = new Set(units.map(unit => unit.key));
 
     for (const [key, row] of allocationRows) {
@@ -509,37 +491,40 @@
     setText(byId('calcNet'), fmt(net), animate);
     setText(byId('calcFeeLine'), `after ${fmt(DATA.many.fee)}-sat fee`, false);
     setText(byId('calcMode'), n === 128
-      ? 'Captured full run · 100 miners'
-      : `Simulated first ${n} shares of captured order`, animate);
+      ? 'Captured scale run · 100 miners'
+      : `Captured share order · first ${n} shares`, animate);
     if (animate) pulseDiagram();
     calculatorReady = true;
   }
 
-  byId('windowRange').addEventListener('input', () => renderCalculator(true));
-  byId('calcReset').addEventListener('click', () => {
-    byId('windowRange').value = '128';
+  byId('windowRange')?.addEventListener('input', () => renderCalculator(true));
+  byId('calcReset')?.addEventListener('click', () => {
+    const range = byId('windowRange');
+    if (!range) return;
+    range.value = '128';
     renderCalculator(true);
   });
 
   const evidence = {
     direct: {
-      title: 'A direct Arkade credit recovers the ignored share.',
-      copy: 'The pool acknowledged five shares and returned before handling Rig 03’s submission. Rig 03 sent the same 80-byte header directly to ShareLedger.credit while SRI was paused. Six credits closed the ledger, the payout contract paid all three rigs, and Rig 03 exited on Bitcoin with the Arkade operator offline.',
+      title: 'Arkade credits the omitted share.',
+      copy: 'This recorded regtest uses a fault patch on the pinned SRI pool. The pool acknowledged five shares and returned before handling Rig 03’s submission. Rig 03 sent the same 80-byte header directly to ShareLedger.credit while SRI was paused. Six credits closed the 96-slot ledger, the payout contract paid all three rigs, and Rig 03 exited on Bitcoin with the Arkade operator offline.',
       metrics: [
         ['Pool accepted', '5'], ['Arkade credits', '6'],
         ['Accounting txs', '0'], ['Recovered payout', '208,333,000 sats'],
-        ['Withdrawal', '208,332,000 sats'], ['Window', '6 slots / 96 committed'],
+        ['Withdrawal', '208,332,000 sats'], ['Window', '6 credits / 96 allowed'],
       ],
       points: [
+        'Only the recovery test patches the pool.',
         'ShareLedger validates the 80-byte header, 96-slot Merkle path, scoring target, and bitmap transition.',
         'Rig 03’s direct credit takes the ledger from five to six while preserving the same 20,000-sat contract balance.',
         'All three workers rebuild the payout contract from the six credited slots before hashing.',
       ],
-      link: 'reports/stratumv2-arkade-report.html', linkLabel: 'Open the direct recovery report',
+      link: 'reports/stratumv2-arkade-report.html', linkLabel: 'Open the recovery capture report',
     },
     pool: {
-      title: 'The SRI pool pays one Arkade reward contract.',
-      copy: 'Three local rigs use separate SRI translators to connect to the pool. Six accepted shares determine the payout contract. After maturity, Arkade boards the single coinbase output into one claim VTXO, and each miner authorizes its own payout.',
+      title: 'An adapter signs receipts for accepted work.',
+      copy: 'The TypeScript adapter signs a receipt for each share accepted by the reference pool. Workers check those receipts against the payout contract. After maturity, Arkade boards the reward and each miner authorizes their own payout.',
       metrics: [
         ['Accepted shares', String(DATA.sri.rows.reduce((n, row) => n + row.shares, 0))],
         ['Miner claims', String(DATA.sri.rows.length)],
@@ -548,15 +533,15 @@
         ['Coinbase height', '301'], ['Withdrawal confirmed', '412'],
       ],
       points: [
-        'Workers reconstruct the payout contract before hashing and pin the job they receive.',
-        'The pool runs pool_sv2 and translator_sv2 over Bitcoin Core IPC.',
+        'The receipt key has no spending authority.',
+        'Each translator connects to the pool over SV2. The pool connects to Bitcoin Core over IPC.',
         'Six accepted shares produce one boarded claim VTXO and three miner-authorized payouts.',
       ],
-      link: 'reports/sri-report.html', linkLabel: 'Open the SRI pool report',
+      link: 'reports/sri-report.html', linkLabel: 'Open the signed-receipt report',
     },
     claims: {
-      title: '128 miners redeem from one shared VTXO with single-use authorizations.',
-      copy: 'Claims.ark checks a destination-bound miner signature against the epoch, index, amount, and payout script. Each claim removes one paid leaf and carries the remaining balance into the next vault.',
+      title: '128 claims from one shared VTXO.',
+      copy: 'This scale capture is separate from the six-credit recovery window. Claims.ark checks a destination-bound miner signature against the epoch, index, amount, and payout script. Each claim removes one paid leaf and carries the remaining balance into the next vault.',
       metrics: [
         ['Claims verified', String(DATA.claims.count)],
         ['Leaf size', `${DATA.claims.leafVb} vB`],
@@ -565,6 +550,7 @@
         ['Share window', '160 shares'], ['Independent exit', 'second claimant'],
       ],
       points: [
+        'The 128-claim capture uses its own window and does not reuse the recovery ledger.',
         'Each miner signs one destination-bound claim for its exact amount and payout script.',
         'Each claim removes one paid leaf, refreshes the proof root, and carries the remaining balance forward.',
         'The final claim empties the shared balance and closes the vault.',
@@ -572,8 +558,8 @@
       link: 'reports/claims.html', linkLabel: 'Open the 128-claim report',
     },
     many: {
-      title: 'One coinbase output creates 100 miner VTXOs without miner signatures.',
-      copy: "A 128-share window covering 100 distinct miner keys commits to one ordered payout digest. Arkade's boarding proof creates 100 VTXOs from one coinbase output. After the Arkade operator stopped, the first and last miners unrolled their branches and withdrew independently.",
+      title: 'Separate scale capture: one coinbase output creates 100 miner VTXOs.',
+      copy: "This scale capture is separate from the six-credit recovery window. A 128-share window covering 100 distinct miner keys commits to one ordered payout digest. Arkade's boarding proof creates 100 VTXOs from one coinbase output without miner signatures. After the Arkade operator stopped, the first and last miners unrolled their branches and withdrew independently.",
       metrics: [
         ['Distinct miners', '100'], ['Window shares', '128'],
         ['Coinbase outputs', '1'], ['Miner VTXOs', String(DATA.many.payoutCount)],
@@ -589,13 +575,14 @@
   };
 
   function renderEvidence(key, animate = false) {
+    const panel = byId('evidencePanel');
+    if (!panel) return;
     const item = evidence[key] || evidence.direct;
     document.querySelectorAll('.ev-tab').forEach(button => {
       const active = button.dataset.evidence === key;
       button.classList.toggle('active', active);
       button.setAttribute('aria-selected', String(active));
     });
-    const panel = byId('evidencePanel');
     panel.innerHTML =
       `<div><h3>${esc(item.title)}</h3><p class="ev-copy">${esc(item.copy)}</p>` +
       `<ul class="ev-points">${item.points.map(point => `<li>${esc(point)}</li>`).join('')}</ul>` +
@@ -630,6 +617,9 @@
 
   function renderContract(id, animate = contractsReady) {
     if (!contractList.length) return;
+    const required = ['contractRole', 'contractName', 'contractSummary', 'contractPath',
+      'contractLines', 'contractCode', 'contractCopy'];
+    if (!required.every(elementId => byId(elementId))) return;
     const contract = contractMap.get(id) || contractList[0];
     document.querySelectorAll('.contract-tab').forEach(button => {
       const active = button.dataset.contract === contract.id;
@@ -679,7 +669,8 @@
   renderIdList();
   updateTopbar();
   renderDemo();
-  if (contractList.length) renderContract(contractList[0].id, false);
+  const defaultContract = contractMap.has('share-ledger') ? 'share-ledger' : contractList[0]?.id;
+  if (defaultContract) renderContract(defaultContract, false);
   renderCalculator(false);
   renderEvidence('direct', false);
 })();

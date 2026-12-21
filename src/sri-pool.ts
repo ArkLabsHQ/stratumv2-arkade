@@ -7,14 +7,15 @@ import { ReceiptSigner } from './receipts.ts';
 import { buildVm } from './regtest.ts';
 import { Reference, APP_REV } from './sri-runtime.ts';
 import {
-  KEYS, NAMES, epoch, extra, identity, plan, receipt, submit, verifyRefusals, verifyScores,
-  verifyWinner,
+  KEYS, LEDGER_SCHEMA, NAMES, epoch, extra, identity, plan, receipt, submit,
+  verifyRefusals, verifyScores, verifyWinner,
 } from './sri-round.ts';
-import { directScore } from './sri-direct.ts';
+import { scoreLedger } from './sri-direct.ts';
 import { randomHex, saveJson } from './util.ts';
 import type { AnyRecord } from './util.ts';
 
 type Report = (phase: string, detail: string, data?: AnyRecord) => void;
+export type PoolMode = 'ledger' | 'direct' | 'receipts';
 
 export async function connect(sri: Reference, group: string, address: string): Promise<Miner[]> {
   const miners: Miner[] = [];
@@ -44,27 +45,33 @@ export async function connect(sri: Reference, group: string, address: string): P
 }
 
 export async function runRound(
-  lab: any, project: string, workloads: number[], report: Report, direct = false,
+  lab: any, project: string, workloads: number[], report: Report, mode: PoolMode,
 ): Promise<AnyRecord> {
+  const recovery = mode === 'direct';
+  const ledger = mode !== 'receipts';
   const sri = new Reference(project, lab.folder);
   const slots = workloads.reduce((sum, n) => sum + n, 0);
   const t = lab.rpc('getblocktemplate', { rules: ['segwit'] });
   const builder = new ContractEngine();
   const verifier = new ContractEngine();
-  const signer = new ReceiptSigner(!direct);
-  let directView: AnyRecord | undefined;
+  const signer = new ReceiptSigner(!ledger);
+  let ledgerView: AnyRecord | undefined;
   try {
-    const salt = direct ? randomHex(32) : signer.key!;
+    const salt = ledger ? randomHex(32) : signer.key!;
     const seed = epoch(t, lab.info, salt, slots);
     const initial = plan(builder, t, lab.info, seed, KEYS);
     const address = signer.addressForCoin(initial.coin.coin);
     const snapshot: AnyRecord = {
       revision: APP_REV, info: lab.info, slots, template: t, bootstrap: initial, scoring: [],
     };
-    if (direct) {
+    if (ledger) {
       buildVm();
       snapshot.salt = salt;
-      sri.ignore = extra(seed, KEYS[2]!, 3 * (workloads[2]! - 1) + 2);
+      if (recovery) {
+        sri.ignore = extra(seed, KEYS[2]!, 3 * (workloads[2]! - 1) + 2);
+      } else {
+        snapshot.schema = LEDGER_SCHEMA;
+      }
     } else {
       snapshot.receiptKey = signer.key;
     }
@@ -78,8 +85,10 @@ export async function runRound(
       report('mining', 'Three miners received the shared opening contract.', {
         translator: scoreWorkers.map(m => `127.0.0.1:${m.port}`).join(', '),
       });
-      if (direct) {
-        directView = await directScore(lab, sri, scoreWorkers, snapshot, initial, address, workloads, report);
+      if (ledger) {
+        ledgerView = await scoreLedger(
+          lab, sri, scoreWorkers, snapshot, initial, address, workloads, report, recovery,
+        );
       } else {
         let prev = seed;
         const counts = new Map<number, number>();
@@ -98,7 +107,7 @@ export async function runRound(
         }
         snapshot.seal = prev;
       }
-      saveJson(join(lab.folder, direct ? 'ledger.json' : 'receipts.json'), snapshot);
+      saveJson(join(lab.folder, ledger ? 'ledger.json' : 'receipts.json'), snapshot);
     } finally {
       for (const miner of scoreWorkers) miner.close();
       sri.stop(KEYS.map((_key, i) => `score-${i}`));
@@ -107,9 +116,11 @@ export async function runRound(
     const p = verifyScores(snapshot, verifier, publicSigner);
     const payAddress = publicSigner.addressForCoin(p.coin.coin);
     const options: AnyRecord = {};
-    if (direct) {
+    if (recovery) {
       const amount = p.params.members.find((m: AnyRecord) => m.key === KEYS[2])!.amount;
-      options.direct = { ...directView, amount };
+      options.direct = { ...ledgerView, amount };
+    } else if (ledger) {
+      options.ledger = { ...ledgerView };
     }
     report('committed', 'Share window closed. Reopening channels for the payout contract.', {
       members: p.params.members, root: p.coin.root, ...options,
@@ -123,11 +134,11 @@ export async function runRound(
       }
       snapshot.refusals = verifyRefusals(snapshot, p, payWorkers[0], verifier, publicSigner);
       snapshot.jobs = payWorkers.map(w => w.job);
-      report('committed', 'All three workers verified the exact payout. Four altered fixtures failed.', {
-        passed: direct ? 'Ledger and payout checks' : 'Receipt and payout checks',
+      report('committed', 'All three workers verified the exact payout.', {
+        passed: ledger ? 'Ledger and payout checks' : 'Receipt and payout checks',
         translator: payWorkers.map(m => `127.0.0.1:${m.port}`).join(', '),
       });
-      const finder = direct ? 0 : 2;
+      const finder = recovery ? 0 : 2;
       const win = await submit(sri, payWorkers[finder]!, finder, t, p, payAddress, 0, 1, true);
       snapshot.winner = win;
       const work = win.work;

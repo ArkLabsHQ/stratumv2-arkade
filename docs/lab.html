@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="stratumv2-arkade technical lab: recorded regtest recovery experiment, Arkade Script contracts, scale captures, and replay evidence.">
+  <meta name="theme-color" content="#18231d">
+  <title>Technical lab · stratumv2-arkade</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html#top" aria-label="stratumv2-arkade overview">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M4 24 18 16l14 8-14 8Z" fill="#18231d"/>
+          <path d="M4 17 18 9l14 8-14 8Z" fill="#f6f3ea" stroke="#18231d" stroke-width="2"/>
+          <path d="M4 10 18 2l14 8-14 8Z" fill="#e88439" stroke="#18231d" stroke-width="2"/>
+          <path d="m13 10 5-3 5 3-5 3Z" fill="#18231d"/>
+        </svg>
+        <span>stratumv2-<b>arkade</b></span>
+      </a>
+      <nav class="nav" aria-label="Technical lab sections">
+        <a href="index.html#top">Overview</a>
+        <a href="#dropped-share">Recovery</a>
+        <a href="#contracts">Contracts</a>
+        <a href="#hundred-miners">Scale capture</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#verify">Replay</a>
+        <a class="nav-source" href="https://github.com/ArkLabsHQ/stratumv2-arkade" target="_blank" rel="noreferrer">
+          Source
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8m0-8-9 9M5 6H4v10h10v-1"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section report-page" id="top">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Recorded regtest · technical lab</p>
+            <h1>Share recovery and scale tests</h1>
+          </div>
+          <p class="section-lead">Follow an omitted share from the miner to Arkade, inspect the contracts, or try a larger payout split.</p>
+        </div>
+        <div class="metric-strip">
+          <div><span>Recovery capture</span><strong>5 accepted · 6 credited</strong><small>fault patch applied only to this capture</small></div>
+          <div><span>Ledger window</span><strong>96 allowed slots</strong><small>recorded window closes with 6 credits</small></div>
+          <div><span>Share accounting</span><strong>0 Bitcoin txs</strong><small>Arkade state updates only</small></div>
+          <div><span>Scale captures</span><strong>100 miners · 128 claims</strong><small>separate from the six-credit run</small></div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-sm" href="#dropped-share">Open recovery walkthrough</a>
+          <a class="btn btn-sm" href="index.html#run">Set up the normal pool demo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="dropped-share">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">01 · Recovery capture</p>
+            <h2>When a pool omits a share, Arkade can record the same work.</h2>
+          </div>
+          <p class="section-lead">A test patch tells the reference pool to ignore one valid share from Rig 03. The miner submits the same header to Arkade while the pool is paused.</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-controls" role="group" aria-label="Walkthrough controls">
+            <button class="btn btn-primary btn-sm" id="demoRun">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 8 6-8 6Z"/></svg>
+              Play capture
+            </button>
+            <button class="btn btn-sm" id="demoStep">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 4 8 6-8 6Zm9 0v12"/></svg>
+              Step
+            </button>
+            <button class="btn btn-sm" id="demoReset">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 1 6m-1-6V4m0 4h4"/></svg>
+              Reset
+            </button>
+            <label class="loop-toggle"><input type="checkbox" id="autoLoop"> Loop</label>
+            <span class="demo-progress mono" id="demoProgress">Step 1 of 8</span>
+          </div>
+          <div class="demo-progress-rail" aria-hidden="true"><i id="demoProgressBar"></i></div>
+
+          <ol class="step-rail" id="stepRail" aria-label="Recovery capture steps"></ol>
+
+          <div class="demo-grid">
+            <div class="table-panel">
+              <div class="panel-head">
+                <h3>Share ledger</h3>
+                <span class="pill" id="accountingPill">Offchain accounting</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" aria-label="Share credits and payouts">
+                  <thead>
+                    <tr><th>Rig</th><th>SRI accepted</th><th>Arkade credited</th><th>Payout</th><th>Claim</th></tr>
+                  </thead>
+                  <tbody id="demoRows"></tbody>
+                </table>
+              </div>
+              <p class="table-note" id="demoNote">Step through the sequence to watch the ledger change.</p>
+            </div>
+
+            <aside class="detail-panel" aria-live="polite">
+              <div class="detail-top">
+                <span class="mono" id="detailKind">STANDBY</span>
+                <span class="status-light" id="detailLight"></span>
+              </div>
+              <h3 id="detailTitle">Ready to replay</h3>
+              <p id="detailText">Press Play capture or Step to walk from the SRI handshake to the independent Bitcoin withdrawal.</p>
+              <dl class="mini-stats">
+                <div><dt>Pool accepted</dt><dd id="poolCount">0</dd></div>
+                <div><dt>Arkade credits</dt><dd id="creditCount">0</dd></div>
+                <div><dt>Recovered sats</dt><dd id="recoveredAmount">—</dd></div>
+              </dl>
+              <div class="code-block" aria-label="Current transaction record">
+                <span class="code-label">ARKADE STATE</span>
+                <code id="stateCode">awaiting step</code>
+              </div>
+              <div class="id-list" id="idList"></div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="metric-strip">
+          <div><span>Window</span><strong>6 / 6 credited</strong><small>96 allowed slots · recovery-only fault patch</small></div>
+          <div><span>Share proof</span><strong>80-byte header</strong><small>slot Merkle path + PoW</small></div>
+          <div><span>Ledger state</span><strong>128-byte bitmap</strong><small>+ 4-byte count</small></div>
+          <div><span>Coinbase</span><strong>1 Taproot output</strong><small>1,250,000,000 sats</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contract-section" id="contracts">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">02 · Arkade Script contracts</p>
+            <h2>Inspect the contracts behind share accounting and payouts.</h2>
+          </div>
+          <p class="section-lead">These are the Arkade Script sources from the repository. <code>ShareLedger.ark</code> is the default view. <code>ClaimBoard.ark</code> and <code>Claims.ark</code> cover boarding and miner-authorized payouts. <code>Many.ark</code> belongs to the separate 100-miner scale capture.</p>
+        </div>
+
+        <div class="contract-workbench">
+          <div class="contract-nav" role="tablist" aria-label="Arkade contract sources">
+            <button class="contract-tab active" role="tab" aria-selected="true" data-contract="share-ledger">
+              <span class="contract-tab-name">ShareLedger.ark</span>
+              <small>Share accounting</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="claim-board">
+              <span class="contract-tab-name">ClaimBoard.ark</span>
+              <small>Coinbase boarding</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="claims">
+              <span class="contract-tab-name">Claims.ark</span>
+              <small>Miner payouts</small>
+            </button>
+            <button class="contract-tab" role="tab" aria-selected="false" data-contract="many">
+              <span class="contract-tab-name">Many.ark</span>
+              <small>100-miner scale capture</small>
+            </button>
+          </div>
+
+          <div class="contract-view" role="tabpanel">
+            <div class="contract-head">
+              <div>
+                <span class="contract-role" id="contractRole">Share verification and accounting</span>
+                <h3 id="contractName">ShareLedger.ark</h3>
+              </div>
+              <div class="contract-badges"><span>Arkade Script</span><span>@arkade ^0.2.0</span></div>
+            </div>
+            <p class="contract-summary" id="contractSummary"></p>
+            <div class="contract-code-head">
+              <span class="mono" id="contractPath">ShareLedger.ark</span>
+              <span class="contract-code-actions">
+                <span class="mono" id="contractLines">45 lines</span>
+                <button class="copy-btn contract-copy" id="contractCopy" type="button">Copy</button>
+              </span>
+            </div>
+            <pre class="contract-code" tabindex="0" aria-label="Arkade contract source"><code id="contractCode"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="hundred-miners">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">03 · Separate scale capture</p>
+            <h2>One coinbase output. One hundred miner balances.</h2>
+          </div>
+          <p class="section-lead">This test uses 128 shares from 100 miner keys. Move the slider to see how each new share changes the split. The largest remainders get the leftover sats.</p>
+        </div>
+
+        <div class="calculator">
+          <div class="calc-controls">
+            <label for="windowRange">Shares in the captured window <output id="windowValue" for="windowRange">128</output></label>
+            <input type="range" id="windowRange" min="6" max="128" step="1" value="128">
+            <div class="range-ends"><span>6 shares</span><span>128 shares</span></div>
+            <div class="calc-controls-actions">
+              <button class="btn btn-sm" id="calcReset">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 1 6m-1-6V4m0 4h4"/></svg>
+                Reset to full captured run
+              </button>
+            </div>
+            <p class="calc-help">The slider replays the shares in order. The recorded contract uses all 128 shares.</p>
+          </div>
+
+          <div class="calc-summary">
+            <div><span>Coinbase output</span><strong>1</strong><small>shared Taproot output</small></div>
+            <div><span>Active miners</span><strong id="calcMiners">100</strong><small>distinct keys</small></div>
+            <div><span>Shares in window</span><strong id="calcShares">128</strong><small>equal work</small></div>
+            <div><span>Net distributable</span><strong id="calcNet">1,249,998,000</strong><small id="calcFeeLine">after 2,000-sat fee</small></div>
+          </div>
+
+          <div class="calc-body">
+            <div class="allocation-panel">
+              <div class="panel-head">
+                <h3>Payout allocation</h3>
+                <span class="mono" id="calcMode">Captured scale run · 100 miners</span>
+              </div>
+              <div class="allocation-list" id="allocationList" aria-live="polite"></div>
+            </div>
+
+            <div class="mechanism-panel">
+              <h3>One output, many balances</h3>
+              <div class="one-to-many" aria-hidden="true">
+                <div class="coin-node"><span>1</span><small>P2TR output</small></div>
+                <div class="fan"><i></i><i></i><i></i></div>
+                <div class="vtxo-stack"><span>VTXO</span><span>VTXO</span><span>VTXO</span><span>…</span></div>
+              </div>
+              <dl class="mechanism-list">
+                <div><dt>Commitment</dt><dd>SHA-256 digest over ordered Arkade payout scripts and sat amounts</dd></div>
+                <div><dt>Boarding</dt><dd>2,000-sat Arkade intent fee; operator and delegate authorize the batch</dd></div>
+                <div><dt>Claim model</dt><dd>Each miner authorizes one destination-bound claim from the shared payout contract</dd></div>
+                <div><dt>Recovery</dt><dd>Two selected miners withdrew independently with the Arkade operator stopped</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">04 · Recorded evidence</p>
+            <h2>Every claim has a replay path.</h2>
+          </div>
+          <p class="section-lead">Inspect how miners get paid using direct credits or signed receipts. The 100-miner and 128-claim tests use separate mining fixtures.</p>
+        </div>
+
+        <div class="evidence-tabs" role="tablist" aria-label="Evidence views">
+          <button class="ev-tab active" role="tab" aria-selected="true" data-evidence="direct">
+            Recovery capture <small>5 accepted · 6 credited · fault patch only</small>
+          </button>
+          <button class="ev-tab" role="tab" aria-selected="false" data-evidence="pool">
+            Adapter-signed receipts <small>6 shares → 3 claims</small>
+          </button>
+          <button class="ev-tab" role="tab" aria-selected="false" data-evidence="claims">
+            128 claims <small>separate scale capture · 345 vB leaf</small>
+          </button>
+          <button class="ev-tab" role="tab" aria-selected="false" data-evidence="many">
+            100 miners <small>separate scale capture · 1 output</small>
+          </button>
+        </div>
+        <div class="evidence-panel" id="evidencePanel" role="tabpanel"></div>
+
+        <figure class="screenshot">
+          <img src="assets/dashboard.png" alt="Recorded recovery dashboard showing three miners, five accepted shares, six Arkade credits, and the recovered payout." loading="lazy" width="1312" height="748">
+          <figcaption><strong>Recorded recovery dashboard.</strong> The capture shows the six-credit ledger, miner payouts, verification checks, and the recovered Rig 03 withdrawal. <a href="reports/stratumv2-arkade-report.html">Open the standalone report</a>.</figcaption>
+        </figure>
+
+        <div class="evidence-links">
+          <a class="link-card" href="reports/stratumv2-arkade-report.html">
+            <span>Report · Recovery capture</span>
+            <strong>Five SRI accepts, six Arkade credits · fault patch only</strong>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8m0-8-9 9M5 6H4v10h10v-1"/></svg>
+          </a>
+          <a class="link-card" href="reports/sri-report.html">
+            <span>Report · Adapter-signed receipts</span>
+            <strong>Six shares, three miner-authorized claims</strong>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8m0-8-9 9M5 6H4v10h10v-1"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="verify">
+      <div class="wrap verify-grid">
+        <div>
+          <p class="section-kicker">05 · Replay the recorded runs</p>
+          <h2>Each capture has a local replay.</h2>
+          <p class="section-lead">The recorded files contain the SRI share acknowledgements, Arkade ledger transitions, boarded reward, claim chain, and confirmed Bitcoin withdrawal. Node reconstructs each record while the Go Arkade VM validates the contract transitions.</p>
+          <div class="verify-checks">
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Node tests</strong> cover SV2 frames, payout rounding, PoW, claim trees, and evidence replay.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Recovery capture</strong> verifies the omitted header, six ledger updates, batch, claims, and exit.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>100-miner scale capture</strong> verifies a 128-share window, 100 VTXOs, and two independent CSV withdrawals.</span></div>
+            <div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg><span><strong>Receipt capture</strong> verifies signed receipts from revision <code>499b92f4</code>.</span></div>
+          </div>
+        </div>
+        <div class="terminal" aria-label="Advanced recovery and replay commands">
+          <div class="terminal-head"><span>advanced recovery and replay</span><span class="mono">recorded regtest</span></div>
+          <pre><code><span class="prompt">$</span> npm run demo:direct   # fault-injected recovery capture
+<span class="prompt">$</span> npm run verify        # replay recovery capture
+<span class="prompt">$</span> npm run verify:sri    # replay adapter-signed receipts
+<span class="prompt">$</span> npm run replay        # replay 100-miner payouts
+<span class="prompt">$</span> npm run replay:claims # replay 128 claims</code></pre>
+          <div class="terminal-foot">See <a href="index.html#run">local setup</a> for the standard pool demo.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span><strong>stratumv2-arkade</strong> · Technical lab · Recorded regtest</span>
+      <span class="mono">@arkade-os/sdk 0.5.22 · SRI 499b92f4</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

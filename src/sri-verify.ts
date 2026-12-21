@@ -8,7 +8,7 @@ import { VM, buildVm } from './regtest.ts';
 import { ReceiptSigner } from './receipts.ts';
 import { APP_REV } from './sri-runtime.ts';
 import { inspect } from './sri-miner.ts';
-import { KEYS, verifyRefusals, verifyWinner } from './sri-round.ts';
+import { KEYS, isRecoveryLedger, verifyRefusals, verifyWinner, winnerJobIndex } from './sri-round.ts';
 import { verifyChain } from './sri-chain.ts';
 import { auditRecord } from './audit.ts';
 import { claimAudit } from './claim-audit.ts';
@@ -20,6 +20,7 @@ function log(folder: string, label: string): string {
 }
 
 export function corroborate(folder: string, snapshot: AnyRecord): void {
+  const recovery = isRecoveryLedger(snapshot);
   const pool = log(folder, 'pool');
   check(pool.includes('Bitcoin Core v31 detected over IPC'), 'missing IPC connection');
   check(pool.includes('Propagating solution to the Template Provider.') &&
@@ -34,6 +35,7 @@ export function corroborate(folder: string, snapshot: AnyRecord): void {
     const group = row === snapshot.winner ? 'pay' : 'score';
     const ch = row.channel, sol = row.solution;
     const ignored = Boolean(row.ignored);
+    check(ignored === (recovery && row === snapshot.scoring.at(-1)), 'unexpected SV2 acknowledgment status');
     const cid = ch.channel_id;
     const seq = (ch.last_share_sequence_number ?? 0) + (ignored ? 1 : 0);
     const ack = `SubmitSharesSuccess(channel_id=${cid}, last_sequence_number=${seq}, new_submits_accepted_count=1`;
@@ -51,7 +53,7 @@ export function corroborate(folder: string, snapshot: AnyRecord): void {
     }
   }
   const drops = (pool.match(/SRI_LAB_IGNORED/g) ?? []).length;
-  check(drops === ('ledger' in snapshot ? 1 : 0), 'unexpected number of drops');
+  check(drops === (recovery ? 1 : 0), 'unexpected number of drops');
 }
 
 export function auditClaims(folder: string): AnyRecord {
@@ -79,8 +81,9 @@ export function verify(folderInput: string): void {
   check(existsSync(join(folder, 'claim-exit.json')), 'missing exit evidence');
   const snapshot = readJson<AnyRecord>(join(folder, 'sri.json'));
   const record = readJson<AnyRecord>(join(folder, 'claims.json'));
-  const direct = 'ledger' in snapshot;
-  const receipts = readJson<AnyRecord>(join(folder, direct ? 'ledger.json' : 'receipts.json'));
+  const ledger = 'ledger' in snapshot;
+  const recovery = isRecoveryLedger(snapshot);
+  const receipts = readJson<AnyRecord>(join(folder, ledger ? 'ledger.json' : 'receipts.json'));
   check(snapshot.revision === APP_REV, 'unexpected SRI revision');
   check(record.batch.minimum === FEE, 'unexpected boarding fee');
   const failures = record.batch.rejected;
@@ -97,7 +100,7 @@ export function verify(folderInput: string): void {
     .filter(([key]) => !['winner', 'jobs', 'refusals', 'blockHeader'].includes(key)));
   assert.deepEqual(receipts, filtered, 'inconsistent scoring snapshot');
   buildVm();
-  if (direct) {
+  if (ledger) {
     const opening = readJson<AnyRecord>(join(folder, 'opening.json'));
     const expectedOpening: AnyRecord = {
       ...Object.fromEntries(Object.entries(receipts).filter(([key]) => !['after', 'seal'].includes(key))),
@@ -108,12 +111,16 @@ export function verify(folderInput: string): void {
       },
     };
     assert.deepEqual(opening, expectedOpening, 'ledger funding or opening jobs changed');
-    assert.deepEqual(readJson(join(folder, 'ignored.json')), snapshot.scoring[snapshot.scoring.length - 1],
-      'wrong omitted share');
+    if (recovery) {
+      assert.deepEqual(readJson(join(folder, 'ignored.json')), snapshot.scoring[snapshot.scoring.length - 1],
+        'wrong omitted share');
+    } else {
+      check(!existsSync(join(folder, 'ignored.json')), 'unexpected ignored share evidence');
+    }
   }
   let recovered = -1;
   let value = 0;
-  if (direct) {
+  if (recovery) {
     recovered = record.params.members.findIndex((m: AnyRecord) => m.key === KEYS[2]);
     const payouts = readJson<AnyRecord>(join(folder, 'redemptions.json'));
     check(payouts.order[1] === recovered, 'independent withdrawal must be by the ignored miner');
@@ -124,7 +131,7 @@ export function verify(folderInput: string): void {
   const p = verifyWinner(snapshot, record, verifier, signer, readJson(join(folder, 'chain.json')));
   const jobs = snapshot.jobs;
   check(jobs.length === KEYS.length, 'wrong winning job');
-  assert.deepEqual(snapshot.winner.job, jobs[direct ? 0 : 2], 'wrong winning job');
+  assert.deepEqual(snapshot.winner.job, jobs[winnerJobIndex(snapshot)], 'wrong winning job');
   for (const job of jobs) inspect(job, snapshot.template, p.coin.coin);
   const refusals = verifyRefusals(snapshot, p, { job: jobs[0] }, verifier, signer);
   assert.deepEqual(refusals, snapshot.refusals, 'rejection tests disagree');
@@ -133,8 +140,12 @@ export function verify(folderInput: string): void {
   console.log(`Verified ${snapshot.scoring.length} scoring shares and one winning job from ${jobs.length} rigs.`);
   auditRecord(record);
   auditClaims(folder);
-  if (direct) {
+  if (recovery) {
     console.log(`Rig 03 recovered a dropped share, received ${value.toLocaleString('en-US')} sats and withdrew ${(value - 1000).toLocaleString('en-US')} sats.`);
+  } else if (ledger) {
+    console.log('All scoring shares were accepted by SRI and credited on Arkade.');
+  }
+  if (ledger) {
     console.log('Each ledger update and checkpoint has exactly one Arkade operator signature. No Bitcoin accounting transactions.');
   }
   console.log('Verified the boarding spend, claims and independent withdrawal.');

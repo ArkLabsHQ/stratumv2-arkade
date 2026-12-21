@@ -1,18 +1,12 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import {
-  existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync,
+  existsSync, mkdirSync, readFileSync, writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { ROOT, check, isMain, randomSuffix } from './util.ts';
 
 export const REVISION = '9a48e981f5f55ce1c023e7904b359b648f5835ad';
-
-function capture(cmd: string, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): string {
-  return execFileSync(cmd, args, {
-    encoding: 'utf8', timeout: 60_000, cwd: options.cwd, env: options.env,
-  }).trim();
-}
 
 function run(cmd: string, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): void {
   const result = spawnSync(cmd, args, { stdio: 'inherit', cwd: options.cwd, env: options.env });
@@ -45,11 +39,11 @@ export async function create(): Promise<string> {
   mkdirSync(runDir, { recursive: true });
   const folder = join(runDir, 'sv2board-' + randomSuffix(8));
   mkdirSync(folder, { recursive: true });
-  const defaultRepo = 'C:/Git/arkade-regtest';
-  let repo = process.env.ARKADE_REGTEST || defaultRepo;
-  if (!existsSync(repo) || !statSync(repo).isDirectory()) {
+  let repo = process.env.ARKADE_REGTEST;
+  if (!repo) {
     repo = join(folder, 'source');
-    run('git', ['clone', '--no-checkout', 'https://github.com/ArkLabsHQ/arkade-regtest.git', repo]);
+    run('git', ['init', '-q', repo]);
+    run('git', ['-C', repo, 'fetch', '--depth=1', 'https://github.com/ArkLabsHQ/arkade-regtest.git', REVISION]);
   }
   const archive = join(folder, 'source.tar');
   run('git', ['-C', repo, 'archive', '--format=tar', '-o', archive, REVISION]);

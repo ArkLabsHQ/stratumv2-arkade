@@ -1,4 +1,4 @@
-# A conventional mining pool with Arkade payouts
+# Reference pool payouts with adapter-signed receipts
 
 **Bitcoin regtest · 15 December 2026**
 
@@ -8,7 +8,7 @@ This experiment runs one pool using the official [Stratum Reference Implementati
 
 ## Run a fresh pool
 
-Requirements: Node 24+, npm, Go 1.27.4, Git, and Docker with Compose and BuildKit for Linux amd64. The first run downloads and builds the pinned dependencies.
+Use the [demo prerequisites](README.md#run-the-experiment). This variant tracks work with signed receipts. The [default pool demo](README.md) records work on Arkade.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -18,7 +18,7 @@ npm run demo:pool
 The command starts a loopback dashboard, waits for the run to complete, saves `report.html`, prints the replay directory, and stops the services. For a terminal-only run or different share counts:
 
 ```sh
-node src/sri-demo.ts --no-browser --work 2 3 2
+node src/sri-demo.ts --receipts --no-browser --work 2 3 2
 ```
 
 Each of the three arguments can be `1`–`32`; the default is `3 2 1`. All work, signing, and redemptions are automated. The fixture uses public deterministic keys and disposable regtest funds.

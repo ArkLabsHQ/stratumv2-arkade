@@ -5,9 +5,10 @@
   "scripts": {
     "test": "node --test src/test/claim-tree.test.ts src/test/sv2.test.ts src/test/pool.test.ts src/test/many.test.ts src/test/sri.test.ts",
     "typecheck": "tsc --noEmit",
-    "demo": "node src/sri-demo.ts --drop-share",
-    "demo:direct": "node src/sri-demo.ts --drop-share --no-browser",
-    "demo:pool": "node src/sri-demo.ts --no-browser",
+    "demo": "node src/launch.ts",
+    "demo:direct": "node src/launch.ts --drop-share --no-browser",
+    "demo:pool": "node src/launch.ts --receipts --no-browser",
+    "verify:pool": "node src/sri-verify.ts evidence/pool",
     "verify": "node src/sri-verify.ts evidence/direct",
     "verify:sri": "node src/sri-verify.ts evidence/sri",
     "replay": "node src/replay.ts",

@@ -6,13 +6,17 @@ import test from 'node:test';
 import { ContractEngine } from '../contracts.ts';
 import { ReceiptSigner } from '../receipts.ts';
 import { reconstruct, inspect } from '../sri-miner.ts';
-import { KEYS, verifyWinner } from '../sri-round.ts';
+import { KEYS, isRecoveryLedger, verifyWinner, winnerJobIndex } from '../sri-round.ts';
 import { corroborate, verify } from '../sri-verify.ts';
 import { verifyChain } from '../sri-chain.ts';
 import { ROOT, readJson, uint64LE } from '../util.ts';
 
 const DIR = join(ROOT, 'evidence', 'sri');
+const DIRECT = join(ROOT, 'evidence', 'direct');
+const POOL = join(ROOT, 'evidence', 'pool');
 const read = (name: string) => readJson<any>(join(DIR, name));
+const readDirect = (name: string) => readJson<any>(join(DIRECT, name));
+const readPool = (name: string) => readJson<any>(join(POOL, name));
 
 function validate(snapshot: any, record: any) {
   return verifyWinner(snapshot, record, new ContractEngine(), new ReceiptSigner(false));
@@ -101,6 +105,46 @@ test('header gap and fake batch', () => {
     assert.throws(() => verifyChain(folder, snapshot, record), /disconnected block/);
     record.confirmedIn = record.blockhash;
     assert.throws(() => verifyChain(DIR, snapshot, record), /missing transaction confirmation/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('stock pool ledger capture uses normal schema and accepted logs', () => {
+  const snapshot = readPool('sri.json');
+  assert.equal(isRecoveryLedger(snapshot), false);
+  assert.equal(winnerJobIndex(snapshot), 2);
+  assert.equal(winnerJobIndex(readDirect('sri.json')), 0);
+  assert.equal(winnerJobIndex(read('sri.json')), 2);
+  assert(snapshot.scoring.every((row: any) => !row.ignored));
+  corroborate(POOL, snapshot);
+});
+
+test('stock pool ledger logs reject omission and missing acknowledgment', () => {
+  const snapshot = readPool('sri.json');
+  assert.equal(isRecoveryLedger(readDirect('sri.json')), true);
+  const missingSchema = structuredClone(snapshot);
+  delete missingSchema.schema;
+  assert.throws(() => corroborate(POOL, missingSchema), /unexpected SV2 acknowledgment status/);
+  const omitted = structuredClone(snapshot);
+  omitted.scoring.at(-1).ignored = true;
+  assert.throws(() => corroborate(POOL, omitted), /unexpected SV2 acknowledgment status/);
+  const folder = mkdtempSync(join(tmpdir(), 'stratumv2-ledger-logs-'));
+  try {
+    for (const name of ['pool.log', 'score-0.log', 'score-1.log', 'score-2.log',
+      'pay-0.log', 'pay-1.log', 'pay-2.log']) {
+      copyFileSync(join(POOL, name), join(folder, name));
+    }
+    const pool = readFileSync(join(folder, 'pool.log'), 'utf8');
+    writeFileSync(join(folder, 'pool.log'), pool +
+      '\nSRI_LAB_IGNORED client_id=1 SubmitSharesExtended(channel_id=2, sequence_number=1)\n');
+    assert.throws(() => corroborate(folder, snapshot), /unexpected number of drops/);
+    writeFileSync(join(folder, 'pool.log'), pool);
+    const unacknowledged = structuredClone(snapshot);
+    const last = unacknowledged.scoring[unacknowledged.scoring.length - 1];
+    last.channel.shares_accepted += 1;
+    last.channel.last_share_sequence_number += 1;
+    assert.throws(() => corroborate(folder, unacknowledged), /unexpected SV2 acknowledgment status/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

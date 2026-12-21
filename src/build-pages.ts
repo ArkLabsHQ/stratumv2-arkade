@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claimAudit } from './claim-audit.ts';
 import { renderReports } from './render-reports.ts';
-import { ROOT, isMain, readJson } from './util.ts';
+import { ROOT, check, isMain, readJson } from './util.ts';
 
 const esc = (value: unknown) => String(value ?? '').replace(/[<>&"']/g, ch => ({
   '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;',
@@ -31,7 +31,7 @@ function reportPage(title: string, kicker: string, body: string): string {
         </svg>
         <span>stratumv2-<b>arkade</b></span>
       </a>
-      <nav class="nav"><a href="../index.html#evidence">Back to evidence</a></nav>
+      <nav class="nav"><a href="../lab.html#evidence">Back to evidence</a></nav>
     </div>
   </header>
   <main class="wrap report-page">
@@ -52,10 +52,10 @@ function summaryCards(metrics: Array<[string, string]>): string {
 }
 
 export function buildPages(): void {
-  renderReports();
   const docs = join(ROOT, 'docs');
   mkdirSync(join(docs, 'assets'), { recursive: true });
   mkdirSync(join(docs, 'reports'), { recursive: true });
+  renderReports();
   copyFileSync(join(ROOT, 'evidence', 'direct', 'dashboard.png'),
     join(docs, 'assets', 'dashboard.png'));
   copyFileSync(join(ROOT, 'stratumv2-arkade-report.html'),
@@ -63,6 +63,22 @@ export function buildPages(): void {
   copyFileSync(join(ROOT, 'sri-report.html'),
     join(docs, 'reports', 'sri-report.html'));
 
+  const pool = readJson(join(ROOT, 'evidence', 'pool', 'state.json'));
+  const run = readJson(join(ROOT, 'evidence', 'pool', 'sri.json'));
+  const claimsRun = readJson(join(ROOT, 'evidence', 'pool', 'claims.json'));
+  const paid = readJson(join(ROOT, 'evidence', 'pool', 'redemptions.json'));
+  check(pool.phase === 'complete' && pool.mode === 'ledger' && !run.scoring.some((row: any) => row.ignored)
+    && pool.ledger.poolShares === run.scoring.length && pool.ledger.credits === run.ledger.steps.length
+    && pool.ledger.ledgerTx === run.seal && pool.coinbase === claimsRun.txid
+    && pool.batch === claimsRun.batch.commitment && pool.reward === run.template.coinbasevalue,
+  'pool capture differs from the dashboard');
+  for (const row of pool.rows) {
+    const index = claimsRun.params.members.findIndex((member: any) => member.key === row.key);
+    check(row.shares === run.scoring.filter((share: any) => share.key === row.key).length
+      && row.amount === claimsRun.params.members[index].amount
+      && row.claim === paid.steps.find((step: any) => step.index === index)?.txid,
+    'miner payout differs from the dashboard');
+  }
   const direct = readJson(join(ROOT, 'evidence', 'direct', 'state.json'));
   const sri = readJson(join(ROOT, 'evidence', 'sri', 'state.json'));
   const ignored = readJson(join(ROOT, 'evidence', 'direct', 'ignored.json'));
@@ -101,6 +117,10 @@ export function buildPages(): void {
   }));
 
   const data = {
+    pool: {
+      ...pool,
+      finder: pool.rows.find((row: any) => row.key === run.winner.key).name,
+    },
     direct: {
       ...direct,
       ignored: {

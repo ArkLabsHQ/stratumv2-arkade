@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { hex } from '@scure/base';
 import { SHARE_TARGET } from './pool.ts';
 import { inspect, reconstruct, solve } from './sri-miner.ts';
 import {
@@ -51,10 +49,12 @@ async function fund(lab: any, spec: AnyRecord): Promise<AnyRecord> {
   return { spec, meta, funding, steps: [] };
 }
 
-export async function directScore(
+export async function scoreLedger(
   lab: any, sri: any, workers: any[], snapshot: AnyRecord, initial: AnyRecord,
   address: string, workloads: number[], report: (phase: string, detail: string, data?: AnyRecord) => void,
+  recovery: boolean,
 ): Promise<AnyRecord> {
+  check(('schema' in snapshot) === !recovery, 'unexpected ledger schema');
   const seed = initial.params.round;
   const t = snapshot.template;
   const jobs = workers.map(w => w.job);
@@ -71,19 +71,25 @@ export async function directScore(
     for (let i = 0; i < workloads.length; i++) if (n < workloads[i]!) schedule.push(3 * n + i);
   }
   const dropped = 3 * (workloads[2]! - 1) + 2;
-  const at = schedule.indexOf(dropped);
-  schedule.splice(at, 1);
-  schedule.push(dropped);
-  let view: AnyRecord = {
-    miner: NAMES[2], slot: dropped, poolShares: 0, credits: 0, submitted: 0, recovered: false,
-  };
-  report('mining', 'Opened an offchain share ledger with 32 candidate jobs per rig.', { direct: view });
+  if (recovery) {
+    const at = schedule.indexOf(dropped);
+    check(at >= 0, 'missing recovery slot');
+    schedule.splice(at, 1);
+    schedule.push(dropped);
+  }
+  const finalSlot = schedule[schedule.length - 1]!;
+  const viewKey = recovery ? 'direct' : 'ledger';
+  let view: AnyRecord = recovery
+    ? { miner: NAMES[2], slot: dropped, poolShares: 0, credits: 0, submitted: 0, recovered: false }
+    : { poolShares: 0, credits: 0, submitted: 0 };
+  report('mining', 'Opened an offchain share ledger with 32 candidate jobs per rig.', { [viewKey]: view });
   let cursor = book.funding;
   for (const slot of schedule) {
     const i = slot % 3;
     const seq = Math.floor(slot / 3) + 1;
+    const droppedNow = recovery && slot === dropped;
     let row: AnyRecord;
-    if (slot === dropped) {
+    if (droppedNow) {
       const worker = workers[i]!;
       const key = KEYS[i]!;
       const who = identity(address, key);
@@ -119,16 +125,17 @@ export async function directScore(
     const ticket: AnyRecord = { ...tickets[slot]!, nonce: row.work.header.slice(152) };
     check(row.work.header === ticket.prefix + ticket.nonce, 'header differs from approved job');
     const params: AnyRecord = {};
-    if (slot === dropped) {
+    if (slot === finalSlot) {
       const first = snapshot.scoring[0];
       const replay: AnyRecord = { ...tickets[first.slot]!, nonce: first.work.header.slice(152) };
-      params.test = { invalidNonce: nonceFor(ticket, false), otherKey: KEYS[0], replay };
-      saveJson(join(lab.folder, 'ignored.json'), row);
+      const otherKey = KEYS.find(key => key !== ticket.miner)!;
+      params.test = { invalidNonce: nonceFor(ticket, false), otherKey, replay };
+      if (recovery) saveJson(join(lab.folder, 'ignored.json'), row);
     }
     let step: AnyRecord;
-    if (slot === dropped) docker(['pause', sri.containers.pool]);
+    if (droppedNow) docker(['pause', sri.containers.pool]);
     try {
-      if (slot === dropped) {
+      if (droppedNow) {
         const status = docker(['inspect', '--format', '{{.State.Paused}}', sri.containers.pool]);
         check(status === 'true', 'pool was not suspended');
         report('mining', 'SRI pool paused. Rig 03 is submitting directly to Arkade.');
@@ -138,21 +145,20 @@ export async function directScore(
         ticket, ...params,
       });
     } finally {
-      if (slot === dropped) docker(['unpause', sri.containers.pool]);
+      if (droppedNow) docker(['unpause', sri.containers.pool]);
     }
     book.steps.push(step);
     cursor = step;
     const count = book.steps.length;
-    view = {
-      ...view, poolShares: count - (slot === dropped ? 1 : 0), submitted: count, credits: count,
-    };
-    if (slot !== dropped) {
-      report('mining', `Pool accepted ${NAMES[i]} share. Arkade recorded credit ${count}.`,
-        { credit: i, direct: view });
-    } else {
+    view = { ...view, poolShares: count - Number(droppedNow), submitted: count, credits: count };
+    if (droppedNow) {
       view = { ...view, recovered: true, ledgerTx: step.txid };
       report('mining', 'Rig 03 submitted the omitted work directly. Arkade credited it without a pool signature.',
         { credit: i, direct: view, passed: 'Direct Arkade credit' });
+    } else {
+      if (!recovery) view.ledgerTx = step.txid;
+      report('mining', `Pool accepted ${NAMES[i]} share. Arkade recorded credit ${count}.`,
+        { credit: i, [viewKey]: view });
     }
   }
   const unused = tickets.find(x => !schedule.includes(x.slot));
@@ -167,8 +173,8 @@ export async function directScore(
   assert.deepEqual(before, snapshot.after, 'Bitcoin tip or mempool changed during accounting');
   assert.equal(before.tip, t.previousblockhash, 'Bitcoin tip or mempool changed during accounting');
   assert.deepEqual(before.mempool.txids, [], 'Bitcoin tip or mempool changed during accounting');
-  view = { ...view, extraBitcoinTxs: 0 };
+  view = { ...view, ledgerTx: cursor.txid, extraBitcoinTxs: 0 };
   report('mining', 'Accounting complete. Bitcoin tip and mempool sequence stayed unchanged.',
-    { direct: view, passed: 'No Bitcoin accounting transactions' });
+    { [viewKey]: view, passed: 'No Bitcoin accounting transactions' });
   return view;
 }

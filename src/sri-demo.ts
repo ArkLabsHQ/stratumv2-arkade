@@ -1,34 +1,40 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { authorize } from './authorize.ts';
 import { exitSecond } from './claim-demo.ts';
 import { Lab } from './offline.ts';
 import { FEE } from './pool.ts';
+import { buildVm } from './regtest.ts';
 import { redeem } from './redeem.ts';
 import { captureChain } from './sri-chain.ts';
 import { build, createProject, APP_REV, FILES } from './sri-runtime.ts';
 import { KEYS, NAMES } from './sri-round.ts';
-import { runRound } from './sri-pool.ts';
+import { runRound, type PoolMode } from './sri-pool.ts';
 import { verify } from './sri-verify.ts';
 import { settings, stack } from './stack.ts';
 import { check, isMain, readJson, saveJson } from './util.ts';
 import type { AnyRecord } from './util.ts';
+
+type DemoOptions = { mode: PoolMode; noBrowser: boolean; work: number[] };
 
 type Report = (phase: string, detail: string, data?: AnyRecord) => void;
 
 class Dashboard {
   readonly html: string;
   state: AnyRecord;
-  private server?: ReturnType<typeof createServer>;
+  private server?: Worker;
   url = '';
 
-  constructor() {
+  constructor(args: DemoOptions) {
     this.html = readFileSync(join(FILES, 'dashboard.html'), 'utf8');
     this.state = {
       phase: 'starting',
+      mode: args.mode,
+      slots: args.work.reduce((total, n) => total + n, 0),
       detail: 'Preparing the local Bitcoin and Arkade services.',
       version: APP_REV.slice(0, 8),
       pool: '',
@@ -49,39 +55,14 @@ class Dashboard {
   }
 
   async start(): Promise<void> {
-    this.server = createServer((req: IncomingMessage, res: ServerResponse) => {
-      let raw: string;
-      let kind: string;
-      if (req.url === '/') {
-        raw = this.render();
-        kind = 'text/html';
-      } else if (req.url === '/state.json') {
-        raw = JSON.stringify(this.state);
-        kind = 'application/json';
-      } else {
-        res.writeHead(404);
-        res.end();
-        return;
-      }
-      const data = Buffer.from(raw, 'utf8');
-      res.writeHead(200, {
-        'Content-Type': kind + '; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Content-Length': String(data.length),
-      });
-      res.end(data);
+    this.server = new Worker(new URL('./dashboard-server.ts', import.meta.url), {
+      workerData: { html: this.html, state: this.state },
     });
-    await new Promise<void>((resolve, reject) => {
-      this.server!.once('error', reject);
-      this.server!.listen(0, '127.0.0.1', resolve);
-    });
-    const address = this.server.address();
-    check(address && typeof address === 'object', 'unable to bind dashboard');
-    this.url = `http://127.0.0.1:${address.port}/`;
+    [this.url] = await once(this.server, 'message');
   }
 
   render(): string {
-    return this.html.replace('__STATE__', JSON.stringify(this.state).replace(/</g, '\\u003c'));
+    return this.html.replace('__STATE__', () => JSON.stringify(this.state).replace(/</g, '\\u003c'));
   }
 
   update(phase: string, detail: string, data: AnyRecord = {}): void {
@@ -102,12 +83,14 @@ class Dashboard {
     }
     if (passed) s.checks.push({ name: passed, pass: true });
     this.state = s;
+    this.server?.postMessage(s);
     console.log(phase, detail);
   }
 
   async close(): Promise<void> {
     if (!this.server) return;
-    await new Promise<void>(resolve => this.server!.close(() => resolve()));
+    this.server.postMessage(null);
+    await once(this.server, 'exit');
     this.server = undefined;
   }
 }
@@ -118,6 +101,7 @@ function openBrowser(url: string): void {
     : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   try {
     const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+    child.on('error', () => console.log('Open the dashboard at', url));
     child.unref();
   } catch {}
 }
@@ -156,7 +140,7 @@ async function settle(lab: Lab, record: AnyRecord, report: Report, direct = fals
       claim: [member.key, step.txid],
     });
   }
-  report('claiming', 'Testing an independent Bitcoin withdrawal with the operator stopped.', {
+  report('claiming', 'The miners have their payouts. One miner is withdrawing to Bitcoin.', {
     passed: 'Replay and diversion refused',
   });
   exitSecond(lab);
@@ -168,24 +152,27 @@ async function settle(lab: Lab, record: AnyRecord, report: Report, direct = fals
   });
 }
 
-export async function run(args: { dropShare: boolean; noBrowser: boolean; work: number[] }): Promise<void> {
-  const page = new Dashboard();
+export async function run(args: DemoOptions): Promise<void> {
+  const page = new Dashboard(args);
   await page.start();
   console.log('Local dashboard', page.url);
   if (!args.noBrowser) openBrowser(page.url);
   let folder: string | undefined;
   try {
     page.update('starting', 'Preparing Bitcoin Core and the pinned Stratum reference applications.');
-    build(args.dropShare);
-    folder = await createProject(args.dropShare);
+    build(args.mode === 'direct');
+    page.update('starting', 'Building the Arkade Script verifier.');
+    buildVm();
+    folder = await createProject(args.mode !== 'receipts');
     page.update('starting', 'Starting the isolated Bitcoin Core and Arkade operator.');
     stack(folder, 'start');
     const lab = await Lab.open(folder);
     page.update('starting', 'Funding the regtest operator and synchronizing the indexer.');
     await lab.advance(300);
-    const record = await runRound(lab, folder, args.work, page.update.bind(page), args.dropShare);
-    await settle(lab, record, page.update.bind(page), args.dropShare);
+    const record = await runRound(lab, folder, args.work, page.update.bind(page), args.mode);
+    await settle(lab, record, page.update.bind(page), args.mode === 'direct');
     await captureChain(lab.folder, Number(settings(folder).BITCOIN_RPC_PORT));
+    page.update('claiming', 'Checking the saved jobs, share proofs and payments against Bitcoin and Arkade.');
     verify(lab.folder);
     page.update('complete',
       `All three miners claimed their payouts. ${page.state.withdrawnBy} also withdrew on Bitcoin regtest.`,
@@ -208,13 +195,15 @@ export async function run(args: { dropShare: boolean; noBrowser: boolean; work: 
   }
 }
 
-function parseCli(): { dropShare: boolean; noBrowser: boolean; work: number[] } {
+export function parseCli(): DemoOptions {
+  let receipts = false;
   let dropShare = false;
   let noBrowser = false;
   let work = [3, 2, 1];
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--drop-share') dropShare = true;
+    else if (args[i] === '--receipts') receipts = true;
     else if (args[i] === '--no-browser') noBrowser = true;
     else if (args[i] === '--work') {
       const values = args.slice(i + 1, i + 4).map(Number);
@@ -226,7 +215,8 @@ function parseCli(): { dropShare: boolean; noBrowser: boolean; work: number[] } 
       throw new Error('unknown argument: ' + args[i]);
     }
   }
-  return { dropShare, noBrowser, work };
+  check(!receipts || !dropShare, 'choose either --receipts or --drop-share');
+  return { mode: dropShare ? 'direct' : receipts ? 'receipts' : 'ledger', noBrowser, work };
 }
 
 if (isMain(import.meta.url)) {

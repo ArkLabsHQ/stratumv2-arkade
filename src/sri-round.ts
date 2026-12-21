@@ -15,10 +15,25 @@ import {
 import type { AnyRecord } from './util.ts';
 
 export const NAMES = ['Rig 01', 'Rig 02', 'Rig 03'];
+export const LEDGER_SCHEMA = 'sri-arkade-ledger/v1';
 export const KEYS: string[] = Object.values(
   readJson<Record<string, string>>(`${ROOT}/miners.json`),
 ).slice(0, NAMES.length);
 export const MAX_TARGET = (1n << 256n) - 1n;
+
+export function isRecoveryLedger(snapshot: AnyRecord): boolean {
+  if (!('ledger' in snapshot)) {
+    assert(!('schema' in snapshot), 'unexpected ledger schema');
+    return false;
+  }
+  if (!('schema' in snapshot)) return true;
+  assert.equal(snapshot.schema, LEDGER_SCHEMA, 'unexpected ledger schema');
+  return false;
+}
+
+export function winnerJobIndex(snapshot: AnyRecord): number {
+  return isRecoveryLedger(snapshot) ? 0 : 2;
+}
 
 function digest(...parts: Array<string | Uint8Array>): string {
   let h = createHash('sha256');
@@ -135,6 +150,7 @@ export function verifyLedger(
   s: AnyRecord, contracts: ContractEngine, publicKey: ReceiptSigner, chain?: AnyRecord[],
 ): { params: AnyRecord; coin: AnyRecord } {
   const { template: t, info, slots: limit, scoring: rows } = s;
+  const recovery = isRecoveryLedger(s);
   assert(!('receiptKey' in s) && rows.every((r: AnyRecord) => !('signature' in r)), 'unexpected receipt');
   assert.equal(rows.length, limit, 'incomplete scoring window');
   const seed = epoch(t, info, s.salt, limit);
@@ -165,9 +181,10 @@ export function verifyLedger(
     assert.deepEqual(row.job, jobs[i], 'wrong share owner or slot');
     counts.set(i, (counts.get(i) ?? 0) + 1);
     const seq = counts.get(i)!;
-    const ignored = pos === limit - 1;
+    const ignored = recovery && pos === limit - 1;
     assert.equal(seq, Math.floor(slot / 3) + 1, 'bad slot sequence');
-    assert.equal(Boolean(row.ignored), ignored, 'bad slot sequence');
+    if (recovery) assert.equal(Boolean(row.ignored), ignored, 'bad slot sequence');
+    else assert(!row.ignored, 'unexpected omitted share');
     const work = checkWork(row, t, opening.coin, address, seed, slot, seq, false, ignored);
     assert.equal(work.header.slice(0, 152), tickets[slot]!.prefix, 'unexpected header');
     if (ignored) {
@@ -176,13 +193,31 @@ export function verifyLedger(
         'shares_rejected', 'last_share_sequence_number', 'blocks_found']) {
         assert.equal(row.channel[key], row.before[key], 'pool acknowledged the omitted share');
       }
-      assert.deepEqual(new Set(step.refused.map((f: AnyRecord) => f.name)),
-        new Set(['invalid proof of work', 'changed beneficiary', 'replayed credit', 'removed prior credit']),
-        'missing refusal');
     }
   }
   assert.equal(counts.size, 3, 'missing miner');
-  if (limit < 96) assert.equal(book.closed[0].name, 'credit after closure', 'window did not close');
+  for (let pos = 0; pos < limit - 1; pos++) {
+    const earlier = book.steps[pos].refused;
+    assert(Array.isArray(earlier), 'missing refusal');
+    assert.equal(earlier.length, 0, 'unexpected ledger refusal');
+  }
+  const refused = book.steps[limit - 1]!.refused;
+  assert(Array.isArray(refused), 'missing refusal');
+  assert.equal(refused.length, 4, 'missing refusal');
+  assert.deepEqual(new Set(refused.map((f: AnyRecord) => f.name)),
+    new Set(['invalid proof of work', 'changed beneficiary', 'replayed credit', 'removed prior credit']),
+    'missing refusal');
+  for (const entry of refused) {
+    assert.match(String(entry.reason),
+      /failed to execute arkade script|arkade script execution failed/i, 'unexpected refusal reason');
+  }
+  if (limit < 96) {
+    assert(Array.isArray(book.closed) && book.closed.length === 1, 'window did not close');
+    assert.equal(book.closed[0].name, 'credit after closure', 'window did not close');
+    assert.match(String(book.closed[0].reason),
+      /failed to execute arkade script|arkade script execution failed/i,
+      'unexpected closure refusal');
+  }
   assert.equal(s.seal, book.steps[book.steps.length - 1].txid, 'unrecognized ledger tip');
   const audited = auditLedger({ spec: book.spec, meta: book.meta, funding: book.funding, steps: book.steps });
   const requests = audited.requests;
@@ -198,7 +233,8 @@ export function verifyLedger(
   assert.equal(entries.length, limit, 'incomplete VM replay');
   for (let i = 0; i < book.steps.length; i++) {
     const entry = entries[i], step = book.steps[i];
-    assert(entry.accepted && entry.signaturesVerified && entry.txid === step.txid,
+    assert(entry.accepted && entry.signaturesVerified && entry.txid === step.txid &&
+      /^[0-9a-f]{64}$/.test(String(entry.checkpointTxid)),
       `ledger verification failed ${JSON.stringify(entry)}`);
   }
   if (chain !== undefined) {
@@ -228,6 +264,7 @@ export function verifyScores(
   snapshot: AnyRecord, contracts: ContractEngine, signer: ReceiptSigner, chain?: AnyRecord[],
 ): { params: AnyRecord; coin: AnyRecord } {
   if ('ledger' in snapshot) return verifyLedger(snapshot, contracts, signer, chain);
+  isRecoveryLedger(snapshot);
   const t = snapshot.template, info = snapshot.info, pub = snapshot.receiptKey;
   const rows = snapshot.scoring;
   assert.equal(rows.length, snapshot.slots, 'incomplete scoring window');
@@ -298,8 +335,8 @@ export function verifyRefusals(
   const relabel = structuredClone(snapshot);
   relabel.scoring[0].key = KEYS[1];
   const stale = structuredClone(snapshot);
-  const direct = 'ledger' in snapshot;
-  if (direct) stale.seal = '00'.repeat(32);
+  const ledger = 'ledger' in snapshot;
+  if (ledger) stale.seal = '00'.repeat(32);
   else stale.scoring[0].signature = '00'.repeat(64);
   const fake = structuredClone(miner.job);
   const script = p.coin.coin;
@@ -310,8 +347,8 @@ export function verifyRefusals(
     reassign: refused(() => verifyScores(relabel, verifier, signer), 'wrong share owner'),
     diversion: refused(() => inspect(fake, snapshot.template, script), 'wrong payout'),
   };
-  const reason = direct ? 'unrecognized ledger tip' : 'invalid receipt';
-  failures[direct ? 'tip' : 'unsigned'] = refused(() => verifyScores(stale, verifier, signer), reason);
+  const reason = ledger ? 'unrecognized ledger tip' : 'invalid receipt';
+  failures[ledger ? 'tip' : 'unsigned'] = refused(() => verifyScores(stale, verifier, signer), reason);
   return failures;
 }
 

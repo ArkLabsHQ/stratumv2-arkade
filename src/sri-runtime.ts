@@ -48,7 +48,7 @@ export function build(direct = false): void {
   }
 }
 
-export async function createProject(direct = false): Promise<string> {
+export async function createProject(ledger = false): Promise<string> {
   const folder = await createStack();
   const path = join(folder, 'docker', 'compose.base.yml');
   let source = readFileSync(path, 'utf8');
@@ -56,7 +56,7 @@ export async function createProject(direct = false): Promise<string> {
   check(source.includes(base) && source.includes('        txindex=1'), 'unexpected compose layout');
   source = source.replace(base, 'image: ' + CORE);
   source = source.replace('        txindex=1', '        txindex=1\n        ipcbind=unix');
-  if (direct) {
+  if (ledger) {
     appendFileSync(join(folder, 'lab.env'), 'ARKD_VTXO_TREE_EXPIRY=480\n');
     const cidr = `10.${192 + randomInt(32)}.${randomInt(256)}.0/24`;
     source += '\nnetworks:\n  default:\n    ipam:\n      config:\n        - subnet: ' + cidr + '\n';
